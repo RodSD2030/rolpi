@@ -37,3 +37,7 @@ npm run dev
 ```
 
 Agrega `?demo` al final de la dirección para el modo demo: no toca la base, todo se guarda en el navegador. En modo demo, una cuenta con correo `@olpros.` entra como administrador.
+
+## Paso 2: link de diagnóstico para clientes
+1. En Supabase, SQL Editor, pega `supabase/paso2.sql` y presiona Run (crea la tabla `leads` y la función que guarda solicitudes).
+2. El link `https://<tu-sitio>/r/<marca>` abre el diagnóstico sin necesidad de cuenta. Las solicitudes aparecen en el panel de la marca y en "Ver clientes" de OLPROS.

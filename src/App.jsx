@@ -3,6 +3,8 @@ import Auth from './screens/Auth.jsx';
 import Onboarding from './screens/Onboarding.jsx';
 import Home, { Loading } from './screens/Home.jsx';
 import Admin from './screens/Admin.jsx';
+import Client from './screens/Client.jsx';
+import Leads from './screens/Leads.jsx';
 import { Btn, TopBar, iconBtn, Icon } from './components/ui.jsx';
 import { Olpi } from './components/Olpi.jsx';
 import { DEMO } from './lib/supabase';
@@ -11,7 +13,14 @@ import { getMySpecialist, getUser, isAdmin, onAuthChange, signOut } from './lib/
 
 const toDraft = (s) => ({ ...EMPTY_DRAFT, ...s, price_amount: s.price_amount ? String(s.price_amount) : '' });
 
+// Los clientes entran por /r/<marca> y no necesitan cuenta; todo lo demás es el panel de marcas.
 export default function App() {
+  const m = window.location.pathname.match(/^\/r\/([a-z0-9]{2,40})\/?$/);
+  if (m) return <div className="shell">{DEMO && <div className="banner">Modo demo: lo que captures se guarda solo en este navegador.</div>}<Client slug={m[1]} /></div>;
+  return <Panel />;
+}
+
+function Panel() {
   const [user, setUser] = React.useState(undefined);
   const [state, setState] = React.useState({ loading: true, specialist: null, admin: false });
   const [view, setView] = React.useState('home');
@@ -43,6 +52,12 @@ export default function App() {
     </div>
   );
   else if (view === 'admin' && state.admin) body = <Admin onBack={() => setView('home')} />;
+  else if (view === 'leads' && state.admin) body = (
+    <>
+      <TopBar right={<button type="button" style={iconBtn} onClick={() => setView('home')} aria-label="Atrás"><Icon name="ChevronLeft" /></button>} />
+      <div className="screen"><Leads title="Clientes de la red" emptyText="Todavía no llega ningún cliente por los links." /></div>
+    </>
+  );
   else if (state.specialist && view === 'edit') body = (
     <Onboarding user={user} existing={state.specialist} initial={toDraft(state.specialist)} onCancel={() => setView('home')} onDone={(s) => { setState((p) => ({ ...p, specialist: s })); setView('home'); }} />
   );
@@ -55,6 +70,7 @@ export default function App() {
         <h1 className="h1">Panel de OLPROS</h1>
         <div className="muted">Revisa las marcas que se registran, o registra la marca de OLPROS.</div>
         <Btn icon="ShieldCheck" onClick={() => setView('admin')}>Revisar marcas</Btn>
+        <Btn variant="outline" icon="Users" onClick={() => setView('leads')}>Ver clientes</Btn>
         <Btn variant="outline" onClick={() => setView('register')}>Registrar mi marca</Btn>
       </div>
     </>

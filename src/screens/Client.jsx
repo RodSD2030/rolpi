@@ -1,0 +1,151 @@
+import React from 'react';
+import { Avatar, Btn, Chip, Field, Icon, OlpiSays, Tag, TextInput, iconBtn } from '../components/ui.jsx';
+import { Olpi } from '../components/Olpi.jsx';
+import ProfileView from '../components/ProfileView.jsx';
+import { CATS, LEVEL_LABEL, OLPROS_SLUG, QUESTIONS, diagnose } from '../lib/data';
+import { friendly, listApproved, submitLead } from '../lib/api';
+
+const NAVY = 'var(--olpros-navy)';
+
+// Lo que ve un cliente que abre el link de una marca. No necesita cuenta.
+export default function Client({ slug }) {
+  const [brands, setBrands] = React.useState(null);
+  const [step, setStep] = React.useState('welcome'); // welcome | q | result | profile | contact | done
+  const [k, setK] = React.useState(0);
+  const [ans, setAns] = React.useState({});
+  const [pick, setPick] = React.useState(null);
+  const [form, setForm] = React.useState({ name: '', phone: '', email: '', message: '' });
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState('');
+
+  React.useEffect(() => { listApproved().then(setBrands).catch(() => setBrands([])); }, []);
+
+  const referrer = (brands || []).find((b) => b.slug === slug);
+  const areas = React.useMemo(() => diagnose(ans, brands || [], referrer && referrer.id), [ans, brands, referrer]);
+  const q = QUESTIONS[k];
+
+  function openProfile(b) { setPick(b); setStep('profile'); window.scrollTo(0, 0); }
+  function startContact() {
+    const area = areas.find((a) => a.specialists.some((s) => s.id === pick.id));
+    setForm((f) => ({ ...f, message: f.message || `Hola, Rolpi me recomendó con ustedes${area ? ` para ${area.title.toLowerCase()}` : ''}. ¿Me dan más información?` }));
+    setError(''); setStep('contact');
+  }
+  async function send() {
+    setBusy(true); setError('');
+    try {
+      await submitLead({ slug, wantsId: pick.id, name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), message: form.message.trim(), answers: ans, areas: areas.map((a) => a.cat) });
+      setStep('done');
+    } catch (err) { setError(friendly(err)); }
+    setBusy(false);
+  }
+
+  const bar = (back) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '10px 12px 6px 8px', minHeight: 56 }}>
+      {back ? <button type="button" style={iconBtn} onClick={back} aria-label="Atrás"><Icon name="ChevronLeft" size={26} /></button> : <span style={{ width: 12 }} />}
+      <img src="/olpros-logo.png" alt="OLPROS" style={{ height: 20 }} />
+    </div>
+  );
+
+  if (brands === null) return <div className="screen" style={{ alignItems: 'center', justifyContent: 'center' }}><Olpi expression="thinking" size={120} /><div className="muted" role="status">Cargando…</div></div>;
+
+  if (step === 'welcome') return (
+    <>
+      {bar()}
+      <div className="screen" style={{ justifyContent: 'center', textAlign: 'center', alignItems: 'center' }}>
+        <Olpi expression="waving" size={150} />
+        <h1 className="h1">¡Hola! Soy Rolpi</h1>
+        <div className="muted" style={{ maxWidth: 320 }}>
+          {referrer ? `${referrer.name} te recomendó conmigo. ` : ''}Contesta 5 preguntas rápidas y te digo en qué enfocarte para vender más en Amazon y Mercado Libre.
+        </div>
+      </div>
+      <div className="footer"><Btn icon="ArrowRight" onClick={() => setStep('q')}>Hacer mi diagnóstico</Btn></div>
+    </>
+  );
+
+  if (step === 'q') return (
+    <>
+      {bar(() => (k === 0 ? setStep('welcome') : setK(k - 1)))}
+      <div className="screen">
+        <div style={{ font: '600 13px var(--font-body)', color: 'var(--muted)' }}>Pregunta {k + 1} de {QUESTIONS.length}</div>
+        <div style={{ display: 'flex', gap: 6 }} aria-hidden="true">{QUESTIONS.map((x, i) => <span key={x.key} style={{ flex: 1, height: 5, borderRadius: 3, background: i <= k ? 'var(--olpros-teal)' : 'var(--olpros-gray-200)' }} />)}</div>
+        <div style={{ display: 'flex', justifyContent: 'center' }}><Olpi expression={q.expr} size={110} /></div>
+        <h1 className="h2" style={{ textAlign: 'center' }}>{q.title}</h1>
+        {q.sub && <div className="muted" style={{ textAlign: 'center', marginTop: -10 }}>{q.sub}</div>}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {q.opts.map((o) => (
+            <button type="button" key={o.id} onClick={() => setAns({ ...ans, [q.key]: o.id })} aria-pressed={ans[q.key] === o.id}
+              style={{ minHeight: 56, textAlign: 'left', padding: '12px 16px', borderRadius: 16, font: '600 16px var(--font-body)', border: `1.5px solid ${ans[q.key] === o.id ? NAVY : 'var(--olpros-gray-200)'}`, background: ans[q.key] === o.id ? NAVY : '#fff', color: ans[q.key] === o.id ? '#fff' : NAVY, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              {o.label}{ans[q.key] === o.id && <Icon name="Check" size={18} />}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="footer"><Btn disabled={!ans[q.key]} icon="ArrowRight" onClick={() => (k === QUESTIONS.length - 1 ? setStep('result') : setK(k + 1))}>{k === QUESTIONS.length - 1 ? 'Ver mi diagnóstico' : 'Siguiente'}</Btn></div>
+    </>
+  );
+
+  if (step === 'result') return (
+    <>
+      {bar(() => setStep('q'))}
+      <div className="screen">
+        <OlpiSays expression="pleased" talkKey="res">
+          {areas.length === 1 ? 'Encontré un área donde puedes mejorar.' : `Encontré ${areas.length} áreas donde puedes mejorar.`}{areas.length > 1 && ' Empieza por la primera.'}
+        </OlpiSays>
+        {areas.map((a, i) => (
+          <div key={a.cat} style={{ background: '#fff', border: `1.5px solid ${i === 0 ? NAVY : 'var(--olpros-gray-200)'}`, borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div><Tag tone={a.level === 3 ? 'pending' : 'pale'}>{LEVEL_LABEL[a.level]}</Tag></div>
+            <div style={{ font: '800 19px/1.2 var(--font-display)', color: NAVY }}>{a.title}</div>
+            <div style={{ font: '400 15px/1.5 var(--font-body)' }}>{a.why}</div>
+            {a.specialists.length > 0 && <div style={{ font: '700 12px var(--font-body)', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--muted)', marginTop: 4 }}>Te ayuda</div>}
+            {a.specialists.map((b) => (
+              <button type="button" key={b.id} onClick={() => openProfile(b)} style={{ display: 'flex', gap: 12, alignItems: 'center', textAlign: 'left', background: 'var(--olpros-gray-100)', border: 'none', borderRadius: 16, padding: 12 }}>
+                <Avatar name={b.name} size={42} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ font: '700 16px var(--font-body)', color: NAVY }}>{b.name}</div>
+                  <div style={{ font: '400 13px var(--font-body)', color: 'var(--muted)' }}>{b.specialty || CATS[b.category]}</div>
+                </div>
+                <Icon name="ArrowRight" size={18} color={NAVY} />
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="muted" style={{ textAlign: 'center' }}>Rolpi te dice qué atender. Cada especialista te explica cómo resolverlo.</div>
+      </div>
+    </>
+  );
+
+  if (step === 'profile') return (
+    <>
+      {bar(() => setStep('result'))}
+      <div className="screen"><ProfileView s={pick} /></div>
+      <div className="footer"><Btn icon="MessageCircle" onClick={startContact}>{pick.slug === OLPROS_SLUG ? 'Hablar con OLPROS' : `Escribirle a ${pick.name}`}</Btn></div>
+    </>
+  );
+
+  if (step === 'contact') return (
+    <>
+      {bar(() => setStep('profile'))}
+      <div className="screen">
+        <OlpiSays expression="explaining" talkKey="contact">Déjame tus datos y {pick.name} te contacta.</OlpiSays>
+        <Field label="Tu nombre"><TextInput value={form.name} maxLength={80} autoComplete="name" onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
+        <Field label="Tu WhatsApp o teléfono"><TextInput inputMode="tel" value={form.phone} maxLength={30} autoComplete="tel" onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="55 1234 5678" /></Field>
+        <Field label="Tu correo (opcional)"><TextInput type="email" value={form.email} maxLength={120} autoComplete="email" onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
+        <Field label="Tu mensaje"><TextInput area value={form.message} maxLength={600} onChange={(e) => setForm({ ...form, message: e.target.value })} /></Field>
+        {error && <div className="error" role="alert">{error}</div>}
+      </div>
+      <div className="footer"><Btn icon="Send" disabled={busy || !form.name.trim() || form.phone.replace(/\D/g, '').length < 8} onClick={send}>{busy ? 'Enviando…' : 'Enviar mensaje'}</Btn></div>
+    </>
+  );
+
+  return (
+    <>
+      {bar()}
+      <div className="screen" style={{ justifyContent: 'center', textAlign: 'center', alignItems: 'center' }}>
+        <Olpi expression="pleased" size={140} />
+        <h1 className="h1">¡Listo, {form.name.trim().split(' ')[0]}!</h1>
+        <div className="muted" style={{ maxWidth: 320 }}>Le avisé a {pick.name}. Te va a contactar al {form.phone}.</div>
+      </div>
+      <div className="footer"><Btn variant="outline" onClick={() => setStep('result')}>Volver a mi diagnóstico</Btn></div>
+    </>
+  );
+}

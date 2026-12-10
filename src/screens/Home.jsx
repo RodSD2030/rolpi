@@ -4,6 +4,7 @@ import { Olpi } from '../components/Olpi.jsx';
 import ProfileView from '../components/ProfileView.jsx';
 import { STATUS_LABEL, linkUrl } from '../lib/data';
 import { signOut } from '../lib/api';
+import Leads from './Leads.jsx';
 
 const MSG = {
   pending: { e: 'thinking', t: 'Ya tengo tu perfil. OLPROS lo está revisando; en cuanto lo aprueben te aparece aquí tu link.' },
@@ -35,7 +36,7 @@ export default function Home({ specialist, admin, onEdit, onAdmin }) {
               <Icon name="Link" size={18} color="var(--olpros-teal)" /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{url}</span>
             </div>
             <Btn variant="accent" onClick={copy}>{copied ? 'Link copiado' : 'Copiar mi link'}</Btn>
-            <div style={{ color: '#fff', font: '400 13px/1.45 var(--font-body)' }}>El diagnóstico para tus clientes es el siguiente paso de la app; por ahora el link ya queda apartado a tu nombre.</div>
+            <div style={{ color: '#fff', font: '400 13px/1.45 var(--font-body)' }}>Quien abra tu link contesta unas preguntas con Rolpi y puede escribirte. Sus datos aparecen aquí abajo.</div>
           </div>
         )}
 
@@ -45,6 +46,8 @@ export default function Home({ specialist, admin, onEdit, onAdmin }) {
             <div style={{ font: '400 15px/1.5 var(--font-body)', marginTop: 4 }}>{s.review_note}</div>
           </div>
         )}
+
+        {s.status === 'approved' && <Leads />}
 
         <div style={{ border: '1px solid var(--olpros-gray-200)', borderRadius: 22, padding: 18 }}>
           <ProfileView s={s} badge={<Tag tone={s.status}>{s.status === 'pending' && <Icon name="Clock" size={13} />}{STATUS_LABEL[s.status]}</Tag>} />

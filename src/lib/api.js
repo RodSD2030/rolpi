@@ -23,7 +23,7 @@ const must = ({ data, error }) => { if (error) throw error; return data; };
 const KEY = 'rolpi-demo-v1';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const save = (db) => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* sin almacenamiento */ } };
-const demoDb = () => ({ users: {}, specialists: [], session: null, ...load() });
+const demoDb = () => ({ users: {}, specialists: [], leads: [], session: null, ...load() });
 const listeners = new Set();
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 const fileToDataUrl = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
@@ -146,4 +146,27 @@ export async function reviewSpecialist(id, status, note = '') {
     save(db); return db.specialists[i];
   }
   return must(await supabase.from('specialists').update({ status, review_note: note }).eq('id', id).select().single());
+}
+
+// ───────────── clientes (link público /r/<marca>) ─────────────
+// Marcas aprobadas: es lo único que ve alguien sin cuenta.
+export async function listApproved() {
+  if (DEMO) return demoDb().specialists.filter((s) => s.status === 'approved');
+  return must(await supabase.from('specialists').select('*').eq('status', 'approved'));
+}
+
+export async function submitLead({ slug, wantsId, name, phone, email, message, answers, areas }) {
+  if (DEMO) {
+    const db = demoDb();
+    const ref = db.specialists.find((s) => s.slug === slug && s.status === 'approved');
+    db.leads.push({ id: uid(), referrer: ref ? { name: ref.name } : null, referrer_id: ref ? ref.id : null, wants: (db.specialists.find((s) => s.id === wantsId) || null) && { name: db.specialists.find((s) => s.id === wantsId).name }, wants_id: wantsId || null, name, phone, email, message, answers, areas, created_at: new Date().toISOString() });
+    save(db); return;
+  }
+  must(await supabase.rpc('submit_lead', { p_slug: slug || '', p_wants: wantsId || null, p_name: name, p_phone: phone, p_email: email || '', p_message: message || '', p_answers: answers || {}, p_areas: areas || [] }));
+}
+
+// Solicitudes que ve cada quien: la marca ve las suyas y OLPROS ve todas (lo decide la base de datos).
+export async function listLeads() {
+  if (DEMO) return [...demoDb().leads].reverse();
+  return must(await supabase.from('leads').select('*, referrer:specialists!referrer_id(name), wants:specialists!wants_id(name)').order('created_at', { ascending: false }));
 }
