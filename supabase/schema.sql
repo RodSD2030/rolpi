@@ -141,3 +141,12 @@ create policy "portfolio: cada marca borra lo suyo" on storage.objects
 --   insert into public.admins (user_id)
 --   select id from auth.users where email = 'correo@olpros.com.mx'
 --   on conflict do nothing;
+
+-- ───────────────────────── Permisos de la API ─────────────────────────
+-- Supabase ya no da acceso a las tablas nuevas automáticamente: hay que concederlo.
+-- (La seguridad real sigue siendo las políticas de arriba.)
+grant usage on schema public to anon, authenticated;
+grant select on public.specialists to anon;
+grant select, insert, update on public.specialists to authenticated;
+grant select on public.admins to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
