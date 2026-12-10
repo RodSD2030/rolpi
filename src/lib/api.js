@@ -1,0 +1,149 @@
+// Todo lo que la app lee o guarda pasa por aquí. Con Supabase configurado usa la base real;
+// en modo demo usa localStorage para poder probar el flujo sin cuenta.
+import { supabase, DEMO } from './supabase';
+import { linkSlug } from './data';
+
+const ERRORS = [
+  [/invalid login credentials/i, 'Correo o contraseña incorrectos.'],
+  [/already registered|already been registered/i, 'Ese correo ya tiene cuenta. Inicia sesión.'],
+  [/email not confirmed/i, 'Confirma tu correo con el enlace que te mandamos y vuelve a entrar.'],
+  [/password should be at least/i, 'La contraseña debe tener al menos 8 caracteres.'],
+  [/rate limit|too many/i, 'Demasiados intentos. Espera un momento y vuelve a probar.'],
+  [/specialists_slug_key|duplicate key/i, 'Ya hay una marca registrada con ese nombre. Cámbialo un poco.'],
+  [/failed to fetch|network/i, 'No hay conexión. Revisa tu internet y vuelve a intentar.'],
+];
+export function friendly(err) {
+  const msg = (err && (err.message || err.error_description)) || String(err || '');
+  const hit = ERRORS.find(([re]) => re.test(msg));
+  return hit ? hit[1] : msg || 'Algo salió mal. Vuelve a intentar.';
+}
+const must = ({ data, error }) => { if (error) throw error; return data; };
+
+// ───────────── modo demo ─────────────
+const KEY = 'rolpi-demo-v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const save = (db) => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* sin almacenamiento */ } };
+const demoDb = () => ({ users: {}, specialists: [], session: null, ...load() });
+const listeners = new Set();
+const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+const fileToDataUrl = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+
+// ───────────── sesión ─────────────
+export async function getUser() {
+  if (DEMO) { const db = demoDb(); return db.session ? { id: db.session, email: db.users[db.session]?.email } : null; }
+  const { data } = await supabase.auth.getSession();
+  return data.session ? data.session.user : null;
+}
+
+export function onAuthChange(cb) {
+  if (DEMO) { listeners.add(cb); return () => listeners.delete(cb); }
+  const { data } = supabase.auth.onAuthStateChange((_e, session) => cb(session ? session.user : null));
+  return () => data.subscription.unsubscribe();
+}
+
+export async function signUp(email, password) {
+  if (DEMO) {
+    const db = demoDb();
+    if (Object.values(db.users).some((u) => u.email === email)) throw new Error('already registered');
+    const id = uid();
+    db.users[id] = { email, password, admin: /@olpros\./i.test(email) };
+    db.session = id; save(db);
+    listeners.forEach((l) => l({ id, email }));
+    return { needsConfirmation: false };
+  }
+  const data = must(await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } }));
+  return { needsConfirmation: !data.session };
+}
+
+export async function signIn(email, password) {
+  if (DEMO) {
+    const db = demoDb();
+    const hit = Object.entries(db.users).find(([, u]) => u.email === email && u.password === password);
+    if (!hit) throw new Error('Invalid login credentials');
+    db.session = hit[0]; save(db);
+    listeners.forEach((l) => l({ id: hit[0], email }));
+    return;
+  }
+  must(await supabase.auth.signInWithPassword({ email, password }));
+}
+
+export async function signOut() {
+  if (DEMO) { const db = demoDb(); db.session = null; save(db); listeners.forEach((l) => l(null)); return; }
+  await supabase.auth.signOut();
+}
+
+export async function sendPasswordReset(email) {
+  if (DEMO) return;
+  must(await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin }));
+}
+
+export async function isAdmin(user) {
+  if (!user) return false;
+  if (DEMO) return !!demoDb().users[user.id]?.admin;
+  const { data } = await supabase.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+  return !!data;
+}
+
+// ───────────── especialistas ─────────────
+const clean = (d) => ({
+  name: d.name.trim(),
+  specialty: (d.specialty || '').trim(),
+  category: d.category,
+  about: (d.about || '').trim(),
+  services: d.services || [],
+  price_unit: d.price_unit,
+  price_amount: Number(d.price_amount) > 0 ? Number(d.price_amount) : null,
+  links: Object.fromEntries(Object.entries(d.links || {}).map(([k, v]) => [k, (v || '').trim()]).filter(([, v]) => v)),
+  portfolio: d.portfolio || [],
+  testimonials: d.testimonials || [],
+});
+
+export async function getMySpecialist(user) {
+  if (DEMO) return demoDb().specialists.find((s) => s.owner === user.id) || null;
+  return must(await supabase.from('specialists').select('*').eq('owner', user.id).maybeSingle());
+}
+
+export async function saveSpecialist(user, draft, existing) {
+  const row = clean(draft);
+  if (DEMO) {
+    const db = demoDb();
+    if (existing) {
+      const i = db.specialists.findIndex((s) => s.id === existing.id);
+      const status = db.specialists[i].status === 'rejected' ? 'pending' : db.specialists[i].status;
+      db.specialists[i] = { ...db.specialists[i], ...row, status };
+      save(db); return db.specialists[i];
+    }
+    const slug = linkSlug(row.name);
+    if (db.specialists.some((s) => s.slug === slug)) throw new Error('duplicate key specialists_slug_key');
+    const s = { id: uid(), owner: user.id, slug, contact_email: user.email, status: 'pending', review_note: '', created_at: new Date().toISOString(), ...row };
+    db.specialists.push(s); save(db); return s;
+  }
+  if (existing) return must(await supabase.from('specialists').update(row).eq('id', existing.id).select().single());
+  return must(await supabase.from('specialists').insert({ ...row, owner: user.id, slug: linkSlug(row.name), contact_email: user.email }).select().single());
+}
+
+export async function uploadPortfolioPhoto(user, file) {
+  if (file.size > 5 * 1024 * 1024) throw new Error('La foto pesa más de 5 MB. Elige una más ligera.');
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Usa una foto en JPG, PNG o WebP.');
+  if (DEMO) return fileToDataUrl(file);
+  const ext = file.type.split('/')[1].replace('jpeg', 'jpg');
+  const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  must(await supabase.storage.from('portfolio').upload(path, file, { contentType: file.type }));
+  return supabase.storage.from('portfolio').getPublicUrl(path).data.publicUrl;
+}
+
+// ───────────── revisión de OLPROS ─────────────
+export async function listForReview() {
+  if (DEMO) return [...demoDb().specialists].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+  return must(await supabase.from('specialists').select('*').order('created_at', { ascending: false }));
+}
+
+export async function reviewSpecialist(id, status, note = '') {
+  if (DEMO) {
+    const db = demoDb();
+    const i = db.specialists.findIndex((s) => s.id === id);
+    db.specialists[i] = { ...db.specialists[i], status, review_note: note, reviewed_at: new Date().toISOString() };
+    save(db); return db.specialists[i];
+  }
+  return must(await supabase.from('specialists').update({ status, review_note: note }).eq('id', id).select().single());
+}

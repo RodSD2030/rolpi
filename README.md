@@ -1,0 +1,39 @@
+# Rolpi · Red de especialistas
+
+App de OLPROS para la red de especialistas: cada marca se registra, OLPROS la aprueba y recibe su link personal.
+
+## Qué hay hasta ahora (paso 1)
+
+- Cuentas con correo y contraseña.
+- Registro de la marca en 5 pasos guiado por Rolpi: datos, servicios, precios, portafolio y redes, testimonios.
+- Aprobación de OLPROS: una marca nueva queda "En revisión" y solo aparece como aprobada cuando un administrador la aprueba. También se le pueden pedir cambios con una nota.
+- Se instala desde el navegador ("Agregar a pantalla de inicio").
+
+Falta: el diagnóstico para clientes, el resto de la app del especialista y el widget para el sitio de Wix.
+
+## Configurar Supabase (una sola vez)
+
+1. En Supabase abre **SQL Editor**, pega el contenido de `supabase/schema.sql` y presiona **Run**.
+2. La persona de OLPROS que va a aprobar marcas crea su cuenta en la app.
+3. En el SQL Editor corre esto con su correo:
+
+   ```sql
+   insert into public.admins (user_id)
+   select id from auth.users where email = 'correo@olpros.com.mx'
+   on conflict do nothing;
+   ```
+
+El archivo `.env` trae la dirección del proyecto y la llave pública. Nunca guardes aquí la contraseña de la base ni la llave `service_role` / secreta.
+
+## Publicar en Netlify
+
+Importa este repositorio en Netlify. `netlify.toml` ya trae el comando de build (`npm run build`) y la carpeta a publicar (`dist`).
+
+## Probar en tu computadora
+
+```
+npm install
+npm run dev
+```
+
+Agrega `?demo` al final de la dirección para el modo demo: no toca la base, todo se guarda en el navegador. En modo demo, una cuenta con correo `@olpros.` entra como administrador.

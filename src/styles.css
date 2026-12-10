@@ -1,0 +1,36 @@
+:root {
+  --olpros-navy: #112e5c;
+  --olpros-navy-deep: #002060;
+  --olpros-navy-mid: #1c3c6a;
+  --olpros-teal: #04fdc2;
+  --olpros-teal-shade: #0aa094;
+  --olpros-teal-light: #29f2e2;
+  --olpros-teal-pale: #c7fdec;
+  --olpros-blue-accent: #2b91d5;
+  --olpros-yellow: #ffde58;
+  --olpros-black: #181818;
+  --olpros-white: #ffffff;
+  --olpros-gray-100: #f4f4f5;
+  --olpros-gray-200: #e3e3e4;
+  --muted: #5b6676;
+  --danger: #b3261e;
+  --font-display: 'Exo', system-ui, sans-serif;
+  --font-body: 'Inter', Arial, Helvetica, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--olpros-gray-100); color: var(--olpros-black); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+button, input, textarea { font-family: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--olpros-blue-accent); outline-offset: 2px; }
+.shell { max-width: 480px; min-height: 100%; margin: 0 auto; background: #fff; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+@media (min-width: 520px) { .shell { box-shadow: 0 0 0 1px var(--olpros-gray-200); } }
+.screen { flex: 1; overflow-y: auto; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+.footer { padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--olpros-gray-200); background: #fff; }
+.h1 { font: 800 28px/1.15 var(--font-display); color: var(--olpros-navy); margin: 0; }
+.h2 { font: 700 19px/1.2 var(--font-display); color: var(--olpros-navy); margin: 0; }
+.muted { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.error { color: var(--danger); font-size: 14px; font-weight: 600; }
+.link { background: none; border: 0; padding: 0; color: var(--olpros-navy); font: 600 15px var(--font-body); text-decoration: underline; }
+.banner { background: var(--olpros-yellow); color: var(--olpros-navy); font: 600 13px var(--font-body); padding: 8px 16px; text-align: center; }

@@ -1,0 +1,72 @@
+import React from 'react';
+import Auth from './screens/Auth.jsx';
+import Onboarding from './screens/Onboarding.jsx';
+import Home, { Loading } from './screens/Home.jsx';
+import Admin from './screens/Admin.jsx';
+import { Btn, TopBar, iconBtn, Icon } from './components/ui.jsx';
+import { Olpi } from './components/Olpi.jsx';
+import { DEMO } from './lib/supabase';
+import { EMPTY_DRAFT } from './lib/data';
+import { getMySpecialist, getUser, isAdmin, onAuthChange, signOut } from './lib/api';
+
+const toDraft = (s) => ({ ...EMPTY_DRAFT, ...s, price_amount: s.price_amount ? String(s.price_amount) : '' });
+
+export default function App() {
+  const [user, setUser] = React.useState(undefined);
+  const [state, setState] = React.useState({ loading: true, specialist: null, admin: false });
+  const [view, setView] = React.useState('home');
+
+  React.useEffect(() => {
+    getUser().then(setUser).catch(() => setUser(null));
+    return onAuthChange((u) => setUser((prev) => (prev && u && prev.id === u.id ? prev : u)));
+  }, []);
+
+  React.useEffect(() => {
+    if (!user) { setState({ loading: false, specialist: null, admin: false }); setView('home'); return undefined; }
+    let live = true;
+    setState((s) => ({ ...s, loading: true }));
+    Promise.all([getMySpecialist(user), isAdmin(user)])
+      .then(([specialist, admin]) => { if (live) setState({ loading: false, specialist, admin }); })
+      .catch(() => { if (live) setState({ loading: false, specialist: null, admin: false, failed: true }); });
+    return () => { live = false; };
+  }, [user]);
+
+  let body;
+  if (user === undefined || (user && state.loading)) body = <Loading />;
+  else if (!user) body = <Auth />;
+  else if (state.failed) body = (
+    <div className="screen" style={{ alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+      <Olpi expression="alert" size={120} />
+      <div className="h2">No pude cargar tu información</div>
+      <div className="muted">Revisa tu conexión y vuelve a intentar.</div>
+      <Btn onClick={() => window.location.reload()}>Reintentar</Btn>
+    </div>
+  );
+  else if (view === 'admin' && state.admin) body = <Admin onBack={() => setView('home')} />;
+  else if (state.specialist && view === 'edit') body = (
+    <Onboarding user={user} existing={state.specialist} initial={toDraft(state.specialist)} onCancel={() => setView('home')} onDone={(s) => { setState((p) => ({ ...p, specialist: s })); setView('home'); }} />
+  );
+  else if (state.specialist) body = <Home specialist={state.specialist} admin={state.admin} onEdit={() => setView('edit')} onAdmin={() => setView('admin')} />;
+  else if (state.admin && view !== 'register') body = (
+    <>
+      <TopBar right={<button type="button" style={iconBtn} onClick={signOut} aria-label="Cerrar sesión"><Icon name="LogOut" /></button>} />
+      <div className="screen" style={{ justifyContent: 'center', textAlign: 'center', alignItems: 'center' }}>
+        <Olpi expression="neutral" size={130} />
+        <h1 className="h1">Panel de OLPROS</h1>
+        <div className="muted">Revisa las marcas que se registran, o registra la marca de OLPROS.</div>
+        <Btn icon="ShieldCheck" onClick={() => setView('admin')}>Revisar marcas</Btn>
+        <Btn variant="outline" onClick={() => setView('register')}>Registrar mi marca</Btn>
+      </div>
+    </>
+  );
+  else body = (
+    <Onboarding user={user} initial={EMPTY_DRAFT} onCancel={state.admin ? () => setView('home') : undefined} onDone={(s) => { setState((p) => ({ ...p, specialist: s })); setView('home'); }} />
+  );
+
+  return (
+    <div className="shell">
+      {DEMO && <div className="banner">Modo demo: lo que captures se guarda solo en este navegador.</div>}
+      {body}
+    </div>
+  );
+}
