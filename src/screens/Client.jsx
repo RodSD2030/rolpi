@@ -3,7 +3,7 @@ import { Avatar, Btn, Chip, Field, Icon, OlpiSays, Tag, TextInput, iconBtn } fro
 import { Olpi } from '../components/Olpi.jsx';
 import ProfileView from '../components/ProfileView.jsx';
 import { CATS, LEVEL_LABEL, OLPROS_SLUG, QUESTIONS, diagnose } from '../lib/data';
-import { friendly, listApproved, submitLead } from '../lib/api';
+import { friendly, listApproved, submitLead, trackEvent } from '../lib/api';
 
 const NAVY = 'var(--olpros-navy)';
 
@@ -20,6 +20,8 @@ export default function Client({ slug }) {
   const [trap, setTrap] = React.useState(''); // campo escondido: solo los robots lo llenan
   const opened = React.useRef(0);
 
+  React.useEffect(() => { trackEvent(slug, 'open'); }, [slug]);
+  React.useEffect(() => { if (step === 'result') trackEvent(slug, 'done'); }, [step, slug]);
   React.useEffect(() => { listApproved().then(setBrands).catch(() => setBrands([])); }, []);
 
   const referrer = (brands || []).find((b) => b.slug === slug);
@@ -62,7 +64,7 @@ export default function Client({ slug }) {
           {referrer ? `${referrer.name} te recomendó conmigo. ` : ''}Contesta 5 preguntas rápidas y te digo en qué enfocarte para vender más en Amazon y Mercado Libre.
         </div>
       </div>
-      <div className="footer"><Btn icon="ArrowRight" onClick={() => setStep('q')}>Hacer mi diagnóstico</Btn></div>
+      <div className="footer"><Btn icon="ArrowRight" onClick={() => { trackEvent(slug, 'start'); setStep('q'); }}>Hacer mi diagnóstico</Btn></div>
     </>
   );
 

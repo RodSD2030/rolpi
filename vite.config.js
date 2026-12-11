@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['olpros-logo.png', 'icon-192.png', 'icon-512.png'],
       manifest: {
-        name: 'Rolpi · Red de especialistas',
-        short_name: 'Rolpi',
+        name: 'Rolpi by OLPROS',
+        short_name: 'Rolpi by OLPROS',
         description: 'La red de especialistas de OLPROS para vender más en marketplaces.',
         lang: 'es-MX',
         start_url: '/',

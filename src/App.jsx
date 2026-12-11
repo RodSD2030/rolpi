@@ -5,6 +5,7 @@ import Home, { Loading } from './screens/Home.jsx';
 import Admin from './screens/Admin.jsx';
 import Client from './screens/Client.jsx';
 import Leads from './screens/Leads.jsx';
+import Stats from './screens/Stats.jsx';
 import { Btn, TopBar, iconBtn, Icon } from './components/ui.jsx';
 import { Olpi } from './components/Olpi.jsx';
 import { DEMO } from './lib/supabase';
@@ -51,10 +52,16 @@ function Panel() {
       <Btn onClick={() => window.location.reload()}>Reintentar</Btn>
     </div>
   );
-  else if (view === 'admin' && state.admin) body = <Admin onBack={() => setView('home')} />;
+  else if (view === 'admin' && state.admin) body = <Admin onBack={() => setView('home')} onLeads={() => setView('leads')} onStats={() => setView('stats')} />;
+  else if (view === 'stats' && state.admin) body = (
+    <>
+      <TopBar right={<button type="button" style={iconBtn} onClick={() => setView('admin')} aria-label="Atrás"><Icon name="ChevronLeft" /></button>} />
+      <div className="screen"><Stats /></div>
+    </>
+  );
   else if (view === 'leads' && state.admin) body = (
     <>
-      <TopBar right={<button type="button" style={iconBtn} onClick={() => setView('home')} aria-label="Atrás"><Icon name="ChevronLeft" /></button>} />
+      <TopBar right={<button type="button" style={iconBtn} onClick={() => setView('admin')} aria-label="Atrás"><Icon name="ChevronLeft" /></button>} />
       <div className="screen"><Leads title="Clientes de la red" emptyText="Todavía no llega ningún cliente por los links." /></div>
     </>
   );
@@ -71,6 +78,7 @@ function Panel() {
         <div className="muted">Revisa las marcas que se registran, o registra la marca de OLPROS.</div>
         <Btn icon="ShieldCheck" onClick={() => setView('admin')}>Revisar marcas</Btn>
         <Btn variant="outline" icon="Users" onClick={() => setView('leads')}>Ver clientes</Btn>
+        <Btn variant="outline" icon="BarChart3" onClick={() => setView('stats')}>Estadísticas</Btn>
         <Btn variant="outline" onClick={() => setView('register')}>Registrar mi marca</Btn>
       </div>
     </>

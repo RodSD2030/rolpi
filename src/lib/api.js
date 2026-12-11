@@ -23,7 +23,7 @@ const must = ({ data, error }) => { if (error) throw error; return data; };
 const KEY = 'rolpi-demo-v1';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const save = (db) => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* sin almacenamiento */ } };
-const demoDb = () => ({ users: {}, specialists: [], leads: [], session: null, ...load() });
+const demoDb = () => ({ users: {}, specialists: [], leads: [], events: [], session: null, ...load() });
 const listeners = new Set();
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 const fileToDataUrl = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
@@ -159,7 +159,7 @@ export async function submitLead({ slug, wantsId, name, phone, email, message, a
   if (DEMO) {
     const db = demoDb();
     const ref = db.specialists.find((s) => s.slug === slug && s.status === 'approved');
-    db.leads.push({ id: uid(), referrer: ref ? { name: ref.name } : null, referrer_id: ref ? ref.id : null, wants: (db.specialists.find((s) => s.id === wantsId) || null) && { name: db.specialists.find((s) => s.id === wantsId).name }, wants_id: wantsId || null, name, phone, email, message, answers, areas, created_at: new Date().toISOString() });
+    db.leads.push({ id: uid(), status: 'new', referrer: ref ? { name: ref.name } : null, referrer_id: ref ? ref.id : null, wants: (db.specialists.find((s) => s.id === wantsId) || null) && { name: db.specialists.find((s) => s.id === wantsId).name }, wants_id: wantsId || null, name, phone, email, message, answers, areas, created_at: new Date().toISOString() });
     save(db); return;
   }
   must(await supabase.rpc('submit_lead', { p_slug: slug || '', p_wants: wantsId || null, p_name: name, p_phone: phone, p_email: email || '', p_message: message || '', p_answers: answers || {}, p_areas: areas || [] }));
@@ -169,4 +169,37 @@ export async function submitLead({ slug, wantsId, name, phone, email, message, a
 export async function listLeads() {
   if (DEMO) return [...demoDb().leads].reverse();
   return must(await supabase.from('leads').select('*, referrer:specialists!referrer_id(name), wants:specialists!wants_id(name)').order('created_at', { ascending: false }));
+}
+
+// ───────────── seguimiento y estadísticas ─────────────
+export async function setLeadStatus(id, status) {
+  if (DEMO) { const db = demoDb(); const l = db.leads.find((x) => x.id === id); if (l) l.status = status; save(db); return; }
+  must(await supabase.from('leads').update({ status }).eq('id', id));
+}
+
+const sessionId = () => {
+  try {
+    let id = sessionStorage.getItem('rolpi-sid');
+    if (!id) { id = `${uid()}${uid()}`.slice(0, 32); sessionStorage.setItem('rolpi-sid', id); }
+    return id;
+  } catch { return uid() + uid(); }
+};
+
+// Cuenta cuántos abren, empiezan y terminan el diagnóstico. Nunca debe estorbar al cliente.
+export function trackEvent(slug, kind) {
+  try {
+    if (DEMO) { const db = demoDb(); const sid = sessionId(); if (!db.events.some((e) => e.sid === sid && e.kind === kind && e.slug === slug)) { db.events.push({ sid, kind, slug, at: Date.now() }); save(db); } return; }
+    supabase.rpc('track_event', { p_slug: slug || '', p_kind: kind, p_session: sessionId() }).then(() => {}, () => {});
+  } catch { /* sin estadísticas, el diagnóstico sigue igual */ }
+}
+
+export async function getStats(days) {
+  if (DEMO) {
+    const db = demoDb(); const since = Date.now() - days * 864e5; const by = {};
+    const row = (slug) => (by[slug] = by[slug] || { slug, opens: 0, starts: 0, dones: 0, leads: 0 });
+    db.events.filter((e) => e.at > since).forEach((e) => { row(e.slug)[{ open: 'opens', start: 'starts', done: 'dones' }[e.kind]] += 1; });
+    db.leads.filter((l) => new Date(l.created_at).getTime() > since).forEach((l) => { const sp = db.specialists.find((s) => s.id === l.referrer_id); row(sp ? sp.slug : '').leads += 1; });
+    return Object.values(by).sort((a, b) => b.opens - a.opens);
+  }
+  return must(await supabase.rpc('event_stats', { p_days: days }));
 }

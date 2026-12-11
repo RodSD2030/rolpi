@@ -5,7 +5,7 @@ import { CATS, STATUS_LABEL } from '../lib/data';
 import { friendly, listForReview, reviewSpecialist } from '../lib/api';
 
 // Pantalla de OLPROS: revisar, aprobar o pedir cambios a las marcas que se registran.
-export default function Admin({ onBack }) {
+export default function Admin({ onBack, onLeads, onStats }) {
   const [rows, setRows] = React.useState(null);
   const [open, setOpen] = React.useState(null);
   const [note, setNote] = React.useState('');
@@ -53,6 +53,10 @@ export default function Admin({ onBack }) {
     <>
       {header('Marcas de la red', onBack)}
       <div className="screen">
+        <div style={{ display: 'flex', gap: 10 }}>
+          <Btn variant="outline" icon="Users" onClick={onLeads} style={{ minHeight: 48, fontSize: 15, padding: '8px 14px' }}>Clientes</Btn>
+          <Btn variant="outline" icon="BarChart3" onClick={onStats} style={{ minHeight: 48, fontSize: 15, padding: '8px 14px' }}>Estadísticas</Btn>
+        </div>
         {rows === null && <div className="muted" role="status">Cargando…</div>}
         {error && <div className="error" role="alert">{error}</div>}
         {rows && rows.length === 0 && !error && <div className="muted">Todavía no se registra ninguna marca.</div>}

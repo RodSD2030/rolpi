@@ -1,9 +1,10 @@
 import React from 'react';
-import { Icon, Tag } from '../components/ui.jsx';
+import { Chip, Icon, Tag } from '../components/ui.jsx';
 import { CATS, QUESTIONS } from '../lib/data';
-import { friendly, listLeads } from '../lib/api';
+import { friendly, listLeads, setLeadStatus } from '../lib/api';
 import { answerLabel, whatsappUrl } from '../lib/data';
 
+const STATUS = [['new', 'Nuevo'], ['contacted', 'Contactado'], ['closed', 'Cerrado']];
 const when = (iso) => new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
 
 // Clientes que dejaron sus datos. Cada marca ve los suyos; OLPROS ve todos.
@@ -11,6 +12,11 @@ export default function Leads({ title = 'Clientes que te escribieron', emptyText
   const [rows, setRows] = React.useState(null);
   const [error, setError] = React.useState('');
   React.useEffect(() => { listLeads().then(setRows).catch((e) => { setError(friendly(e)); setRows([]); }); }, []);
+  async function mark(id, status) {
+    const before = rows;
+    setRows(rows.map((r) => (r.id === id ? { ...r, status } : r)));
+    try { await setLeadStatus(id, status); } catch (e) { setRows(before); setError(friendly(e)); }
+  }
   if (rows === null) return <div className="muted" role="status">Cargando…</div>;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -34,6 +40,9 @@ export default function Leads({ title = 'Clientes que te escribieron', emptyText
               {QUESTIONS.map((q) => <li key={q.key}><strong>{q.title}</strong> {answerLabel(q, r.answers || {}) || 'Sin responder'}</li>)}
             </ul>
           </details>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} role="group" aria-label="Estado del cliente">
+            {STATUS.map(([k, label]) => <Chip key={k} active={(r.status || 'new') === k} onClick={() => mark(r.id, k)}>{label}</Chip>)}
+          </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <a href={whatsappUrl(r.phone)} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 14px', borderRadius: 999, background: 'var(--olpros-teal)', color: 'var(--olpros-navy)', font: '700 14px var(--font-body)', textDecoration: 'none' }}><Icon name="MessageCircle" size={16} />WhatsApp</a>
             <a href={`tel:${r.phone}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 14px', borderRadius: 999, border: '1.5px solid var(--olpros-navy)', color: 'var(--olpros-navy)', font: '700 14px var(--font-body)', textDecoration: 'none' }}><Icon name="Phone" size={16} />{r.phone}</a>

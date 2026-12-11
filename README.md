@@ -49,3 +49,6 @@ Agrega `?demo` al final de la dirección para el modo demo: no toca la base, tod
 
 ## Paso 4: protección contra spam
 En Supabase, SQL Editor, corre `supabase/paso4-spam.sql`. Límite: 3 solicitudes por teléfono por hora y 120 en total por hora. El formulario además trae un campo escondido y un tiempo mínimo para frenar robots.
+
+## Paso 5: seguimiento de clientes y estadísticas
+En Supabase, SQL Editor, corre `supabase/paso5-seguimiento-estadisticas.sql`. Cada marca puede marcar a sus clientes como Nuevo, Contactado o Cerrado. Los administradores ven en "Estadísticas" cuántas personas abren, inician y terminan el diagnóstico y cuántas dejan sus datos.
