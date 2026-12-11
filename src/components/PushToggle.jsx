@@ -7,11 +7,11 @@ export default function PushToggle() {
   const [st, setSt] = React.useState(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
+  const [note, setNote] = React.useState('');
   React.useEffect(() => { pushState().then(setSt); }, []);
   if (!st || st === 'unsupported') return null;
 
   async function on() { setBusy(true); setError(''); try { setSt(await enablePush()); } catch (e) { setError(e.message); } setBusy(false); }
-  const [note, setNote] = React.useState('');
   async function test() {
     setBusy(true); setNote(''); setError('');
     try { const n = await sendTestPush(); setNote(n ? 'Listo, te lo acabo de mandar. Debe llegar en unos segundos.' : 'Este aparato no está registrado. Apaga y vuelve a activar los avisos.'); } catch (e) { setError(e.message); }
