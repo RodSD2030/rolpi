@@ -68,7 +68,8 @@ export default function Home({ specialist, admin, onEdit, onAdmin }) {
 
         {s.status === 'approved' && <Leads data={p.leadsState} />}
 
-        <div style={{ border: '1px solid var(--olpros-gray-200)', borderRadius: 22, padding: 18 }}>
+        <h2 className="h2" style={{ marginTop: 6 }}>{s.status === 'approved' ? 'Así te ven tus clientes' : 'Tu perfil'}</h2>
+        <div style={{ background: 'var(--olpros-gray-100)', borderRadius: 22, padding: 18 }}>
           <ProfileView s={s} badge={<Tag tone={s.status}>{s.status === 'pending' && <Icon name="Clock" size={13} />}{STATUS_LABEL[s.status]}</Tag>} />
         </div>
         <Btn variant="outline" icon="Pencil" onClick={onEdit}>Editar mi perfil</Btn>

@@ -14,6 +14,10 @@
   --olpros-gray-200: #e3e3e4;
   --muted: #5b6676;
   --danger: #b3261e;
+  --st-new: #b3261e; --st-new-bg: #fdeceb;
+  --st-contacted: #1f6fb2; --st-contacted-bg: #e4f0fb;
+  --st-won: #17784a; --st-won-bg: #dff5e9;
+  --st-lost: #5b6676; --st-lost-bg: #eceef1;
   --font-display: 'Exo', system-ui, sans-serif;
   --font-body: 'Inter', Arial, Helvetica, sans-serif;
 }

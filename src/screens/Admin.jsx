@@ -67,13 +67,13 @@ export default function Admin({ onBack, onLeads, onStats }) {
             <div key={st} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <h2 className="h2" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{title} ({list.length}){st === 'pending' && <Dot n={list.length} />}</h2>
               {list.map((r) => (
-                <button type="button" key={r.id} onClick={() => setOpen(r)} style={{ display: 'flex', gap: 12, alignItems: 'center', textAlign: 'left', background: '#fff', border: '1px solid var(--olpros-gray-200)', borderLeft: st === 'pending' ? '6px solid var(--danger)' : '1px solid var(--olpros-gray-200)', borderRadius: 18, padding: 14 }}>
+                <button type="button" key={r.id} onClick={() => setOpen(r)} style={{ display: 'flex', gap: 12, alignItems: 'center', textAlign: 'left', background: '#fff', border: '1px solid var(--olpros-gray-200)', borderLeft: `8px solid ${st === 'pending' ? 'var(--st-new)' : st === 'approved' ? 'var(--st-won)' : 'var(--st-lost)'}`, borderRadius: 18, padding: 14 }}>
                   <Avatar name={r.name} size={46} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ font: '700 16px var(--font-body)', color: 'var(--olpros-navy)' }}>{r.name}</div>
                     <div style={{ font: '400 14px var(--font-body)', color: 'var(--muted)' }}>{r.specialty || CATS[r.category]}</div>
                   </div>
-                  <Icon name="ArrowRight" size={18} color="var(--olpros-navy)" />
+                  <span style={{ background: st === 'pending' ? 'var(--st-new-bg)' : st === 'approved' ? 'var(--st-won-bg)' : 'var(--st-lost-bg)', color: st === 'pending' ? 'var(--st-new)' : st === 'approved' ? 'var(--st-won)' : 'var(--st-lost)', borderRadius: 999, padding: '3px 10px', font: '800 12px var(--font-body)', flexShrink: 0 }}>{st === 'pending' ? 'Revisar' : st === 'approved' ? 'Aprobada' : 'Con cambios'}</span>
                 </button>
               ))}
             </div>
