@@ -47,3 +47,15 @@ export async function disablePush() {
     }
   } catch { /* si falla, el aviso simplemente deja de servir */ }
 }
+
+// Devuelve cuántos aparatos suyos están registrados (0 = ninguno, así que no hay a quién avisar).
+export async function sendTestPush() {
+  if (DEMO) {
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification('Rolpi: aviso de prueba', { body: 'Si ves esto, los avisos funcionan en este aparato.', icon: '/rolpi-pleased.png', badge: '/icon-192.png' });
+    return 1;
+  }
+  const { data, error } = await supabase.rpc('send_test_push');
+  if (error) throw new Error('No pude mandar el aviso de prueba. Corre el paso 6b en Supabase.');
+  return data;
+}
