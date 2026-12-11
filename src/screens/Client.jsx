@@ -24,23 +24,46 @@ export default function Client({ slug }) {
   React.useEffect(() => { if (step === 'result') trackEvent(slug, 'done'); }, [step, slug]);
   React.useEffect(() => { listApproved().then(setBrands).catch(() => setBrands([])); }, []);
 
+  // Cada pantalla es una entrada del historial: el botón "atrás" del teléfono regresa a la pantalla anterior.
+  const brandsRef = React.useRef([]);
+  brandsRef.current = brands || [];
+  const nav = (to, nk = 0, p = null, replace = false) => {
+    window.history[replace ? 'replaceState' : 'pushState']({ rolpi: 1, step: to, k: nk, pick: p ? p.id : null }, '');
+    setStep(to); setK(nk); setPick(p);
+    window.scrollTo(0, 0);
+  };
+  const back = () => window.history.back();
+  React.useEffect(() => {
+    window.history.replaceState({ rolpi: 1, step: 'welcome', k: 0, pick: null }, '');
+    const onPop = (e) => {
+      const st = e.state;
+      if (!st || !st.rolpi) return;
+      const b = st.pick ? brandsRef.current.find((x) => x.id === st.pick) || null : null;
+      const needsPick = ['profile', 'contact', 'done'].includes(st.step);
+      setStep(needsPick && !b ? 'result' : st.step); setK(st.k); setPick(b);
+      setError(''); window.scrollTo(0, 0);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   const referrer = (brands || []).find((b) => b.slug === slug);
   const areas = React.useMemo(() => diagnose(ans, brands || [], referrer && referrer.id), [ans, brands, referrer]);
   const q = QUESTIONS[k];
 
-  function openProfile(b) { setPick(b); setStep('profile'); window.scrollTo(0, 0); }
+  function openProfile(b) { nav('profile', k, b); }
   function startContact() {
     const area = areas.find((a) => a.specialists.some((s) => s.id === pick.id));
     setForm((f) => ({ ...f, message: f.message || `Hola, Rolpi me recomendó con ustedes${area ? ` para ${area.title.toLowerCase()}` : ''}. ¿Me dan más información?` }));
-    setError(''); opened.current = Date.now(); setStep('contact');
+    setError(''); opened.current = Date.now(); nav('contact', k, pick);
   }
   async function send() {
     // Un robot llena el campo escondido o envía en menos de 3 segundos: le decimos que salió bien y no guardamos nada.
-    if (trap || Date.now() - opened.current < 3000) { setStep('done'); return; }
+    if (trap || Date.now() - opened.current < 3000) { nav('done', k, pick, true); return; }
     setBusy(true); setError('');
     try {
       await submitLead({ slug, wantsId: pick.id, name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), message: form.message.trim(), answers: ans, areas: areas.map((a) => a.cat) });
-      setStep('done');
+      nav('done', k, pick, true);
     } catch (err) { setError(friendly(err)); }
     setBusy(false);
   }
@@ -64,13 +87,13 @@ export default function Client({ slug }) {
           {referrer && referrer.slug !== OLPROS_SLUG ? `${referrer.name} te recomendó conmigo. ` : ''}Contesta 5 preguntas rápidas y te digo en qué enfocarte para que tu marca venda más, en Amazon, Mercado Libre y más.
         </div>
       </div>
-      <div className="footer"><Btn icon="ArrowRight" onClick={() => { trackEvent(slug, 'start'); setStep('q'); }}>Hacer mi diagnóstico</Btn></div>
+      <div className="footer"><Btn icon="ArrowRight" onClick={() => { trackEvent(slug, 'start'); nav('q', 0); }}>Hacer mi diagnóstico</Btn></div>
     </>
   );
 
   if (step === 'q') return (
     <>
-      {bar(() => (k === 0 ? setStep('welcome') : setK(k - 1)))}
+      {bar(back)}
       <div className="screen">
         <div style={{ font: '600 13px var(--font-body)', color: 'var(--muted)' }}>Pregunta {k + 1} de {QUESTIONS.length}</div>
         <div style={{ display: 'flex', gap: 6 }} aria-hidden="true">{QUESTIONS.map((x, i) => <span key={x.key} style={{ flex: 1, height: 5, borderRadius: 3, background: i <= k ? 'var(--olpros-teal)' : 'var(--olpros-gray-200)' }} />)}</div>
@@ -86,13 +109,13 @@ export default function Client({ slug }) {
           ))}
         </div>
       </div>
-      <div className="footer"><Btn disabled={!ans[q.key]} icon="ArrowRight" onClick={() => (k === QUESTIONS.length - 1 ? setStep('result') : setK(k + 1))}>{k === QUESTIONS.length - 1 ? 'Ver mi diagnóstico' : 'Siguiente'}</Btn></div>
+      <div className="footer"><Btn disabled={!ans[q.key]} icon="ArrowRight" onClick={() => (k === QUESTIONS.length - 1 ? nav('result', k) : nav('q', k + 1))}>{k === QUESTIONS.length - 1 ? 'Ver mi diagnóstico' : 'Siguiente'}</Btn></div>
     </>
   );
 
   if (step === 'result') return (
     <>
-      {bar(() => setStep('q'))}
+      {bar(back)}
       <div className="screen">
         <OlpiSays expression="pleased" talkKey="res">
           {areas.length === 1 ? 'Encontré un área donde puedes mejorar.' : `Encontré ${areas.length} áreas donde puedes mejorar.`}{areas.length > 1 && ' Empieza por la primera.'}
@@ -122,7 +145,7 @@ export default function Client({ slug }) {
 
   if (step === 'profile') return (
     <>
-      {bar(() => setStep('result'))}
+      {bar(back)}
       <div className="screen"><ProfileView s={pick} /></div>
       <div className="footer"><Btn icon="MessageCircle" onClick={startContact}>{pick.slug === OLPROS_SLUG ? 'Hablar con OLPROS' : `Escribirle a ${pick.name}`}</Btn></div>
     </>
@@ -130,7 +153,7 @@ export default function Client({ slug }) {
 
   if (step === 'contact') return (
     <>
-      {bar(() => setStep('profile'))}
+      {bar(back)}
       <div className="screen">
         <OlpiSays expression="explaining" talkKey="contact">Déjame tus datos y {pick.name} te contacta.</OlpiSays>
         <Field label="Tu nombre"><TextInput value={form.name} maxLength={80} autoComplete="name" onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
@@ -157,7 +180,7 @@ export default function Client({ slug }) {
         <h1 className="h1">¡Listo, {form.name.trim().split(' ')[0]}!</h1>
         <div className="muted" style={{ maxWidth: 320 }}>Le avisé a {pick.name}. Te va a contactar al {form.phone}.</div>
       </div>
-      <div className="footer"><Btn variant="outline" onClick={() => setStep('result')}>Volver a mi diagnóstico</Btn></div>
+      <div className="footer"><Btn variant="outline" onClick={() => nav('result', k)}>Volver a mi diagnóstico</Btn></div>
     </>
   );
 }
