@@ -30,7 +30,7 @@ button:disabled { cursor: not-allowed; }
 .footer { padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--olpros-gray-200); background: #fff; }
 .h1 { font: 800 28px/1.15 var(--font-display); color: var(--olpros-navy); margin: 0; }
 .h2 { font: 700 19px/1.2 var(--font-display); color: var(--olpros-navy); margin: 0; }
-.muted { color: var(--muted); font-size: 14px; line-height: 1.45; }
-.error { color: var(--danger); font-size: 14px; font-weight: 600; }
+.muted { color: var(--muted); font-size: 15px; line-height: 1.5; }
+.error { color: var(--danger); font-size: 15px; font-weight: 600; }
 .link { background: none; border: 0; padding: 0; color: var(--olpros-navy); font: 600 15px var(--font-body); text-decoration: underline; }
 .banner { background: var(--olpros-yellow); color: var(--olpros-navy); font: 600 13px var(--font-body); padding: 8px 16px; text-align: center; }

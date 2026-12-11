@@ -84,7 +84,7 @@ export default function Client({ slug }) {
         <Olpi expression="waving" size={150} />
         <h1 className="h1">¡Hola! Soy Rolpi</h1>
         <div className="muted" style={{ maxWidth: 320 }}>
-          {referrer && referrer.slug !== OLPROS_SLUG ? `${referrer.name} te recomendó conmigo. ` : ''}Contesta 5 preguntas rápidas y te digo en qué enfocarte para que tu marca venda más, en Amazon, Mercado Libre y más.
+          {referrer && referrer.slug !== OLPROS_SLUG ? `${referrer.name} te recomendó conmigo. ` : ''}Son 5 preguntas rápidas (1 minuto) y te digo en qué enfocarte para que tu marca venda más, en Amazon, Mercado Libre y más.
         </div>
       </div>
       <div className="footer"><Btn icon="ArrowRight" onClick={() => { trackEvent(slug, 'start'); nav('q', 0); }}>Hacer mi diagnóstico</Btn></div>

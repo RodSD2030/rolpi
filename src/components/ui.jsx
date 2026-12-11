@@ -23,7 +23,7 @@ export function OlpiSays({ children, expression = 'explaining', size = 60, talkK
   return (
     <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
       <div style={{ flexShrink: 0, marginLeft: -4 }}><Olpi expression={expression} size={size} talking={talk} /></div>
-      <div style={{ background: '#fff', border: '1px solid var(--olpros-gray-200)', borderRadius: '18px 18px 18px 4px', padding: '12px 14px', font: '400 15px/1.45 var(--font-body)', boxShadow: '0 4px 14px rgba(17,46,92,0.06)', minWidth: 0 }}>{children}</div>
+      <div style={{ background: '#fff', border: '1px solid var(--olpros-gray-200)', borderRadius: '18px 18px 18px 4px', padding: '12px 14px', font: '400 16px/1.45 var(--font-body)', boxShadow: '0 4px 14px rgba(17,46,92,0.06)', minWidth: 0 }}>{children}</div>
     </div>
   );
 }
@@ -44,7 +44,7 @@ export function Btn({ variant = 'primary', children, icon, style, disabled, ...p
 
 export function Chip({ active, onClick, children, big }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={!!active} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: big ? 46 : 40, padding: big ? '10px 15px' : '7px 14px', borderRadius: 999, border: `1.5px solid ${active ? NAVY : 'var(--olpros-gray-200)'}`, background: active ? NAVY : '#fff', color: active ? '#fff' : NAVY, font: `600 ${big ? 15 : 14}px var(--font-body)`, textAlign: 'left' }}>
+    <button type="button" onClick={onClick} aria-pressed={!!active} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: big ? 46 : 40, padding: big ? '10px 15px' : '7px 14px', borderRadius: 999, border: `1.5px solid ${active ? NAVY : 'var(--olpros-gray-200)'}`, background: active ? NAVY : '#fff', color: active ? '#fff' : NAVY, font: `600 ${big ? 16 : 15}px var(--font-body)`, textAlign: 'left' }}>
       {active && <Icon name="Check" size={16} />}{children}
     </button>
   );
@@ -59,9 +59,9 @@ export function TextInput({ area, style, ...props }) {
 export function Field({ label, hint, children }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-      <span style={{ font: '600 14px var(--font-body)', color: NAVY }}>{label}</span>
+      <span style={{ font: '700 15px var(--font-body)', color: NAVY }}>{label}</span>
       {children}
-      {hint && <span style={{ font: '400 13px/1.4 var(--font-body)', color: MUTED }}>{hint}</span>}
+      {hint && <span style={{ font: '400 14px/1.4 var(--font-body)', color: MUTED }}>{hint}</span>}
     </label>
   );
 }
