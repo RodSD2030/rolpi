@@ -10,6 +10,8 @@ import { Btn, TopBar, iconBtn, Icon } from './components/ui.jsx';
 import { Olpi } from './components/Olpi.jsx';
 import { DEMO } from './lib/supabase';
 import { EMPTY_DRAFT } from './lib/data';
+import usePending from './lib/usePending';
+import PushToggle from './components/PushToggle.jsx';
 import { getMySpecialist, getUser, isAdmin, onAuthChange, signOut } from './lib/api';
 
 const toDraft = (s) => ({ ...EMPTY_DRAFT, ...s, price_amount: s.price_amount ? String(s.price_amount) : '' });
@@ -69,20 +71,7 @@ function Panel() {
     <Onboarding user={user} existing={state.specialist} initial={toDraft(state.specialist)} onCancel={() => setView('home')} onDone={(s) => { setState((p) => ({ ...p, specialist: s })); setView('home'); }} />
   );
   else if (state.specialist) body = <Home specialist={state.specialist} admin={state.admin} onEdit={() => setView('edit')} onAdmin={() => setView('admin')} />;
-  else if (state.admin && view !== 'register') body = (
-    <>
-      <TopBar right={<button type="button" style={iconBtn} onClick={signOut} aria-label="Cerrar sesión"><Icon name="LogOut" /></button>} />
-      <div className="screen" style={{ justifyContent: 'center', textAlign: 'center', alignItems: 'center' }}>
-        <Olpi expression="neutral" size={130} />
-        <h1 className="h1">Panel de OLPROS</h1>
-        <div className="muted">Revisa las marcas que se registran, o registra la marca de OLPROS.</div>
-        <Btn icon="ShieldCheck" onClick={() => setView('admin')}>Revisar marcas</Btn>
-        <Btn variant="outline" icon="Users" onClick={() => setView('leads')}>Ver clientes</Btn>
-        <Btn variant="outline" icon="BarChart3" onClick={() => setView('stats')}>Estadísticas</Btn>
-        <Btn variant="outline" onClick={() => setView('register')}>Registrar mi marca</Btn>
-      </div>
-    </>
-  );
+  else if (state.admin && view !== 'register') body = <AdminLanding onView={setView} />;
   else body = (
     <Onboarding user={user} initial={EMPTY_DRAFT} onCancel={state.admin ? () => setView('home') : undefined} onDone={(s) => { setState((p) => ({ ...p, specialist: s })); setView('home'); }} />
   );
@@ -92,5 +81,25 @@ function Panel() {
       {DEMO && <div className="banner">Modo demo: lo que captures se guarda solo en este navegador.</div>}
       {body}
     </div>
+  );
+}
+
+function AdminLanding({ onView }) {
+  const p = usePending({ admin: true, hasBrand: true });
+  const face = p.ready && p.count > 0 ? p.mood : 'neutral';
+  return (
+    <>
+      <TopBar right={<button type="button" style={iconBtn} onClick={signOut} aria-label="Cerrar sesión"><Icon name="LogOut" /></button>} />
+      <div className="screen" style={{ justifyContent: 'center', textAlign: 'center', alignItems: 'center' }}>
+        <Olpi expression={face} size={130} />
+        <h1 className="h1">Panel de OLPROS</h1>
+        <div className="muted">{p.ready && p.count > 0 ? p.text : 'Revisa las marcas que se registran, o registra la marca de OLPROS.'}</div>
+        <PushToggle />
+        <Btn icon="ShieldCheck" onClick={() => onView('admin')}>Revisar marcas</Btn>
+        <Btn variant="outline" icon="Users" onClick={() => onView('leads')}>Ver clientes</Btn>
+        <Btn variant="outline" icon="BarChart3" onClick={() => onView('stats')}>Estadísticas</Btn>
+        <Btn variant="outline" onClick={() => onView('register')}>Registrar mi marca</Btn>
+      </div>
+    </>
   );
 }

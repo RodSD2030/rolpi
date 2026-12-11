@@ -52,3 +52,10 @@ En Supabase, SQL Editor, corre `supabase/paso4-spam.sql`. Límite: 3 solicitudes
 
 ## Paso 5: seguimiento de clientes y estadísticas
 En Supabase, SQL Editor, corre `supabase/paso5-seguimiento-estadisticas.sql`. Cada marca puede marcar a sus clientes como Nuevo, Contactado o Cerrado. Los administradores ven en "Estadísticas" cuántas personas abren, inician y terminan el diagnóstico y cuántas dejan sus datos.
+
+## Paso 6 · Avisos al celular y cara de Rolpi
+
+- Rolpi cambia de cara en la pantalla de inicio según cuánto llevan esperando los clientes sin contactar (y, para OLPROS, las marcas por revisar): contento → atento → pensativo → preocupado → triste (`src/lib/mood.js`).
+- Avisos push: botón "Activar avisos en este aparato" en la pantalla de inicio. En iPhone solo funcionan si la app está agregada a la pantalla de inicio.
+- Netlify, variables de entorno nuevas: `VAPID_PRIVATE_KEY` (llave privada) y opcional `VAPID_SUBJECT` (`mailto:rodrigo@olpros.com.mx`). `NOTIFY_SECRET` es la misma del paso 3. La llave pública va en `.env` (`VITE_VAPID_PUBLIC_KEY`).
+- Supabase: correr `supabase/paso6-notificaciones.sql` (cambiar `PON_AQUI_EL_SECRETO` por `NOTIFY_SECRET`) y activar la extensión `pg_cron` (Database → Extensions) para los recordatorios cada hora (9 a 20 h, hora CDMX, máximo uno cada 11 horas por persona).

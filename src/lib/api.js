@@ -1,5 +1,6 @@
 // Todo lo que la app lee o guarda pasa por aquí. Con Supabase configurado usa la base real;
 // en modo demo usa localStorage para poder probar el flujo sin cuenta.
+import { disablePush } from './push';
 import { supabase, DEMO } from './supabase';
 import { linkSlug } from './data';
 
@@ -68,6 +69,7 @@ export async function signIn(email, password) {
 }
 
 export async function signOut() {
+  await disablePush(); // este aparato deja de recibir los avisos de esta cuenta
   if (DEMO) { const db = demoDb(); db.session = null; save(db); listeners.forEach((l) => l(null)); return; }
   await supabase.auth.signOut();
 }

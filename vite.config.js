@@ -6,7 +6,11 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.js',
       registerType: 'autoUpdate',
+      injectManifest: { globPatterns: ['**/*.{js,css,html,png,ico,svg,woff2}'], maximumFileSizeToCacheInBytes: 3 * 1024 * 1024 },
       includeAssets: ['olpros-logo.png', 'icon-192.png', 'icon-512.png'],
       manifest: {
         name: 'Rolpi by OLPROS',

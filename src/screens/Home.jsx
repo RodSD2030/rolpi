@@ -5,6 +5,8 @@ import ProfileView from '../components/ProfileView.jsx';
 import { STATUS_LABEL, linkUrl } from '../lib/data';
 import { signOut } from '../lib/api';
 import Leads from './Leads.jsx';
+import usePending from '../lib/usePending';
+import PushToggle from '../components/PushToggle.jsx';
 
 const MSG = {
   pending: { e: 'thinking', t: 'Ya tengo tu perfil. OLPROS lo está revisando; en cuanto lo aprueben te aparece aquí tu link.' },
@@ -16,6 +18,7 @@ export default function Home({ specialist, admin, onEdit, onAdmin }) {
   const s = specialist;
   const m = MSG[s.status];
   const [copied, setCopied] = React.useState(false);
+  const p = usePending({ admin, hasBrand: s.status === 'approved' });
   const url = linkUrl(s);
   async function copy() {
     try { await navigator.clipboard.writeText(`https://${url}`); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* el link sigue visible para copiarlo a mano */ }
@@ -28,7 +31,10 @@ export default function Home({ specialist, admin, onEdit, onAdmin }) {
       </div>} />
       <div className="screen">
         <h1 className="h1">Hola, {s.name}</h1>
-        <OlpiSays expression={m.e} talkKey={s.status}>{m.t}</OlpiSays>
+        {p.ready && p.count > 0
+          ? <OlpiSays expression={p.mood} talkKey={p.mood + p.count}><b>{p.text}</b></OlpiSays>
+          : <OlpiSays expression={m.e} talkKey={s.status}>{m.t}</OlpiSays>}
+        <PushToggle />
 
         {s.status === 'approved' && (
           <div style={{ background: 'var(--olpros-navy)', borderRadius: 22, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -47,7 +53,7 @@ export default function Home({ specialist, admin, onEdit, onAdmin }) {
           </div>
         )}
 
-        {s.status === 'approved' && <Leads />}
+        {s.status === 'approved' && <Leads data={p.leadsState} />}
 
         <div style={{ border: '1px solid var(--olpros-gray-200)', borderRadius: 22, padding: 18 }}>
           <ProfileView s={s} badge={<Tag tone={s.status}>{s.status === 'pending' && <Icon name="Clock" size={13} />}{STATUS_LABEL[s.status]}</Tag>} />

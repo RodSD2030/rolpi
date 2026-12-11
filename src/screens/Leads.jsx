@@ -1,17 +1,18 @@
 import React from 'react';
 import { Chip, Icon, Tag } from '../components/ui.jsx';
 import { CATS, QUESTIONS } from '../lib/data';
-import { friendly, listLeads, setLeadStatus } from '../lib/api';
+import { friendly, setLeadStatus } from '../lib/api';
+import useLeads from '../lib/useLeads';
 import { answerLabel, whatsappUrl } from '../lib/data';
 
 const STATUS = [['new', 'Nuevo'], ['contacted', 'Contactado'], ['closed', 'Cerrado']];
 const when = (iso) => new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
 
 // Clientes que dejaron sus datos. Cada marca ve los suyos; OLPROS ve todos.
-export default function Leads({ title = 'Clientes que te escribieron', emptyText }) {
-  const [rows, setRows] = React.useState(null);
+export default function Leads({ title = 'Clientes que te escribieron', emptyText, data }) {
+  const own = useLeads(!data);
+  const { rows, setRows, error: loadError } = data || own;
   const [error, setError] = React.useState('');
-  React.useEffect(() => { listLeads().then(setRows).catch((e) => { setError(friendly(e)); setRows([]); }); }, []);
   async function mark(id, status) {
     const before = rows;
     setRows(rows.map((r) => (r.id === id ? { ...r, status } : r)));
@@ -21,8 +22,8 @@ export default function Leads({ title = 'Clientes que te escribieron', emptyText
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <h2 className="h2">{title}{rows.length > 0 && ` (${rows.length})`}</h2>
-      {error && <div className="error" role="alert">{error}</div>}
-      {rows.length === 0 && !error && <div className="muted">{emptyText || 'Todavía nadie te ha escrito. Comparte tu link y aquí aparecen.'}</div>}
+      {(error || loadError) && <div className="error" role="alert">{error || loadError}</div>}
+      {rows.length === 0 && !error && !loadError && <div className="muted">{emptyText || 'Todavía nadie te ha escrito. Comparte tu link y aquí aparecen.'}</div>}
       {rows.map((r) => (
         <div key={r.id} style={{ background: '#fff', border: '1px solid var(--olpros-gray-200)', borderRadius: 18, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>

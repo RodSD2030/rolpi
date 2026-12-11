@@ -1,8 +1,8 @@
 import React from 'react';
-import { ArrowRight, BarChart3, AtSign, Check, ChevronLeft, Clock, Facebook, Globe, ImagePlus, Instagram, MessageCircle, Phone, Send, Users, Link as LinkIcon, Linkedin, LogOut, Pencil, Plus, Quote, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, BarChart3, AtSign, Bell, Check, ChevronLeft, Clock, Facebook, Globe, ImagePlus, Instagram, MessageCircle, Phone, Send, Users, Link as LinkIcon, Linkedin, LogOut, Pencil, Plus, Quote, ShieldCheck, X } from 'lucide-react';
 import { Olpi } from './Olpi.jsx';
 
-const ICONS = { ArrowRight, BarChart3, AtSign, Check, ChevronLeft, Clock, Facebook, Globe, ImagePlus, Instagram, Link: LinkIcon, MessageCircle, Phone, Send, Users, Linkedin, LogOut, Pencil, Plus, Quote, ShieldCheck, X };
+const ICONS = { ArrowRight, BarChart3, AtSign, Bell, Check, ChevronLeft, Clock, Facebook, Globe, ImagePlus, Instagram, Link: LinkIcon, MessageCircle, Phone, Send, Users, Linkedin, LogOut, Pencil, Plus, Quote, ShieldCheck, X };
 export function Icon({ name, size = 22, color = 'currentColor', stroke = 2, style }) {
   const C = ICONS[name];
   if (!C) return <span style={{ display: 'inline-block', width: size, height: size, flexShrink: 0, ...style }} />;

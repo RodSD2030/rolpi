@@ -15,6 +15,8 @@ const FLAPS = {
   thinking: [194, -58],
   alert: [252, -72],
   waving: [236, -56],
+  worried: [168, 12],
+  sad: [152, 28],
 };
 
 function Flaps({ expression }) {
@@ -66,6 +68,23 @@ function Eyes({ expression }) {
       </g>
     );
   }
+  if (expression === 'worried' || expression === 'sad') {
+    const sad = expression === 'sad';
+    const r = sad ? 14 : 12.5;
+    return (
+      <g>
+        <circle cx="85" cy="121" r={r} fill={NAVY} />
+        <circle cx="135" cy="121" r={r} fill={NAVY} />
+        <circle cx={sad ? 89 : 88} cy="115" r="4.5" fill="#fff" />
+        <circle cx={sad ? 139 : 138} cy="115" r="4.5" fill="#fff" />
+        <g fill="none" stroke={NAVY} strokeWidth="6" strokeLinecap="round">
+          <path d={sad ? 'M68,106 L99,89' : 'M70,103 L98,93'} />
+          <path d={sad ? 'M121,89 L152,106' : 'M122,93 L150,103'} />
+        </g>
+        {sad && <path d="M150,134 Q156,146 150,152 Q144,146 150,134 Z" fill="#7fd0ff" />}
+      </g>
+    );
+  }
   if (expression === 'thinking') {
     return (
       <g>
@@ -98,6 +117,10 @@ function Mouth({ expression }) {
       return <path d="M99,158 L124,152" fill="none" stroke={NAVY} strokeWidth="7" strokeLinecap="round" />;
     case 'alert':
       return <circle cx="110" cy="157" r="11" fill={NAVY} />;
+    case 'worried':
+      return <path d="M95,163 Q110,151 125,163" fill="none" stroke={NAVY} strokeWidth="7" strokeLinecap="round" />;
+    case 'sad':
+      return <path d="M91,168 Q110,148 129,168" fill="none" stroke={NAVY} strokeWidth="7" strokeLinecap="round" />;
     default:
       return <path d="M94,150 Q110,163 126,150" fill="none" stroke={NAVY} strokeWidth="7" strokeLinecap="round" />;
   }
