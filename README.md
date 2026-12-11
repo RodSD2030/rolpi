@@ -41,3 +41,8 @@ Agrega `?demo` al final de la dirección para el modo demo: no toca la base, tod
 ## Paso 2: link de diagnóstico para clientes
 1. En Supabase, SQL Editor, pega `supabase/paso2.sql` y presiona Run (crea la tabla `leads` y la función que guarda solicitudes).
 2. El link `https://<tu-sitio>/r/<marca>` abre el diagnóstico sin necesidad de cuenta. Las solicitudes aparecen en el panel de la marca y en "Ver clientes" de OLPROS.
+
+## Paso 3: avisos por correo
+1. Cuenta en resend.com y una API key. En Netlify (Site configuration → Environment variables) agrega `RESEND_API_KEY` y `NOTIFY_SECRET` (una frase larga que tú inventes). Vuelve a publicar el sitio.
+2. En Supabase, SQL Editor, corre `supabase/paso3-avisos.sql` cambiando `PON_AQUI_EL_SECRETO` por esa misma frase.
+3. Con el correo de prueba de Resend solo se puede mandar al correo con el que abriste la cuenta. Para mandar a más personas, verifica el dominio de OLPROS en Resend y agrega `AVISOS_FROM` (por ejemplo `Rolpi <avisos@olpros.com.mx>`).
