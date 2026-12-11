@@ -1,5 +1,5 @@
 import React from 'react';
-import { Chip, Icon, Tag } from '../components/ui.jsx';
+import { Chip, Dot, Icon, Tag } from '../components/ui.jsx';
 import { CATS, QUESTIONS } from '../lib/data';
 import { friendly, setLeadStatus } from '../lib/api';
 import useLeads from '../lib/useLeads';
@@ -19,15 +19,18 @@ export default function Leads({ title = 'Clientes que te escribieron', emptyText
     try { await setLeadStatus(id, status); } catch (e) { setRows(before); setError(friendly(e)); }
   }
   if (rows === null) return <div className="muted" role="status">Cargando…</div>;
+  const isNew = (r) => (r.status || 'new') === 'new';
+  const nNew = rows.filter(isNew).length;
+  const sorted = [...rows.filter(isNew), ...rows.filter((r) => !isNew(r))]; // lo pendiente primero
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <h2 className="h2">{title}{rows.length > 0 && ` (${rows.length})`}</h2>
+      <h2 className="h2" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{title}{rows.length > 0 && ` (${rows.length})`}{nNew > 0 && <Dot n={nNew} />}</h2>
       {(error || loadError) && <div className="error" role="alert">{error || loadError}</div>}
       {rows.length === 0 && !error && !loadError && <div className="muted">{emptyText || 'Todavía nadie te ha escrito. Comparte tu link y aquí aparecen.'}</div>}
-      {rows.map((r) => (
-        <div key={r.id} style={{ background: '#fff', border: '1px solid var(--olpros-gray-200)', borderRadius: 18, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {sorted.map((r) => (
+        <div key={r.id} style={{ background: isNew(r) ? '#fff' : 'var(--olpros-gray-100)', border: '1px solid var(--olpros-gray-200)', borderLeft: isNew(r) ? '6px solid var(--danger)' : '1px solid var(--olpros-gray-200)', borderRadius: 18, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
-            <div style={{ font: '700 17px var(--font-body)', color: 'var(--olpros-navy)' }}>{r.name}</div>
+            <div style={{ font: '700 17px var(--font-body)', color: 'var(--olpros-navy)', display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>{r.name}{isNew(r) && <span style={{ background: 'var(--danger)', color: '#fff', borderRadius: 999, padding: '2px 9px', font: '700 12px var(--font-body)' }}>Nuevo</span>}</div>
             <div className="muted" style={{ fontSize: 13 }}>{when(r.created_at)}</div>
           </div>
           <div className="muted" style={{ fontSize: 13 }}>

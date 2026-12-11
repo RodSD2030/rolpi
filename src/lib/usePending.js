@@ -22,5 +22,5 @@ export default function usePending({ admin, hasBrand = true }) {
   const count = newLeads.length + brands.length;
 
   React.useEffect(() => { if (ready) setBadge(count); }, [ready, count]);
-  return { ...info, count, ready, leadsState };
+  return { ...info, count, ready, leadsState, leadsCount: newLeads.length, brandsCount: brands.length };
 }

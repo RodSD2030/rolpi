@@ -1,5 +1,5 @@
 import React from 'react';
-import { Avatar, Btn, Field, Icon, Tag, TextInput, iconBtn } from '../components/ui.jsx';
+import { Avatar, Btn, Dot, Field, Icon, Tag, TextInput, iconBtn } from '../components/ui.jsx';
 import ProfileView from '../components/ProfileView.jsx';
 import { CATS, STATUS_LABEL } from '../lib/data';
 import { friendly, listForReview, reviewSpecialist } from '../lib/api';
@@ -65,9 +65,9 @@ export default function Admin({ onBack, onLeads, onStats }) {
           if (!list.length) return null;
           return (
             <div key={st} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <h2 className="h2">{title} ({list.length})</h2>
+              <h2 className="h2" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{title} ({list.length}){st === 'pending' && <Dot n={list.length} />}</h2>
               {list.map((r) => (
-                <button type="button" key={r.id} onClick={() => setOpen(r)} style={{ display: 'flex', gap: 12, alignItems: 'center', textAlign: 'left', background: '#fff', border: '1px solid var(--olpros-gray-200)', borderRadius: 18, padding: 14 }}>
+                <button type="button" key={r.id} onClick={() => setOpen(r)} style={{ display: 'flex', gap: 12, alignItems: 'center', textAlign: 'left', background: '#fff', border: '1px solid var(--olpros-gray-200)', borderLeft: st === 'pending' ? '6px solid var(--danger)' : '1px solid var(--olpros-gray-200)', borderRadius: 18, padding: 14 }}>
                   <Avatar name={r.name} size={46} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ font: '700 16px var(--font-body)', color: 'var(--olpros-navy)' }}>{r.name}</div>

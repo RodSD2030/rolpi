@@ -98,3 +98,10 @@ export function TopBar({ right }) {
     </div>
   );
 }
+
+// Círculo rojo con número (o solo punto) para lo que está pendiente. El rojo se reserva para esto.
+export function Dot({ n, style }) {
+  const base = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'var(--danger)', color: '#fff', borderRadius: 999, flexShrink: 0, ...style };
+  if (n === undefined) return <span aria-hidden="true" style={{ ...base, width: 12, height: 12 }} />;
+  return <span aria-label={`${n} pendientes`} style={{ ...base, minWidth: 22, height: 22, padding: '0 6px', font: '700 13px var(--font-body)' }}>{n}</span>;
+}

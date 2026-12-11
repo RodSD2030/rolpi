@@ -6,7 +6,7 @@ import Admin from './screens/Admin.jsx';
 import Client from './screens/Client.jsx';
 import Leads from './screens/Leads.jsx';
 import Stats from './screens/Stats.jsx';
-import { Btn, TopBar, iconBtn, Icon } from './components/ui.jsx';
+import { Btn, Dot, TopBar, iconBtn, Icon } from './components/ui.jsx';
 import { Olpi } from './components/Olpi.jsx';
 import { DEMO } from './lib/supabase';
 import { EMPTY_DRAFT } from './lib/data';
@@ -95,8 +95,8 @@ function AdminLanding({ onView }) {
         <h1 className="h1">Panel de OLPROS</h1>
         <div className="muted">{p.ready && p.count > 0 ? p.text : 'Revisa las marcas que se registran, o registra la marca de OLPROS.'}</div>
         <PushToggle />
-        <Btn icon="ShieldCheck" onClick={() => onView('admin')}>Revisar marcas</Btn>
-        <Btn variant="outline" icon="Users" onClick={() => onView('leads')}>Ver clientes</Btn>
+        <Btn icon="ShieldCheck" onClick={() => onView('admin')}>Revisar marcas{p.brandsCount > 0 && <Dot n={p.brandsCount} />}</Btn>
+        <Btn variant="outline" icon="Users" onClick={() => onView('leads')}>Ver clientes{p.leadsCount > 0 && <Dot n={p.leadsCount} />}</Btn>
         <Btn variant="outline" icon="BarChart3" onClick={() => onView('stats')}>Estadísticas</Btn>
         <Btn variant="outline" onClick={() => onView('register')}>Registrar mi marca</Btn>
       </div>

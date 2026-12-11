@@ -1,5 +1,5 @@
 import React from 'react';
-import { Btn, Icon, OlpiSays, Tag, TopBar, iconBtn } from '../components/ui.jsx';
+import { Btn, Dot, Icon, OlpiSays, Tag, TopBar, iconBtn } from '../components/ui.jsx';
 import { Olpi } from '../components/Olpi.jsx';
 import ProfileView from '../components/ProfileView.jsx';
 import { STATUS_LABEL, linkUrl } from '../lib/data';
@@ -26,7 +26,7 @@ export default function Home({ specialist, admin, onEdit, onAdmin }) {
   return (
     <>
       <TopBar right={<div style={{ display: 'flex' }}>
-        {admin && <button type="button" style={iconBtn} onClick={onAdmin} aria-label="Revisar marcas"><Icon name="ShieldCheck" /></button>}
+        {admin && <button type="button" onClick={onAdmin} aria-label="Revisar marcas" style={{ ...iconBtn, position: 'relative' }}><Icon name="ShieldCheck" />{p.brandsCount > 0 && <Dot n={p.brandsCount} style={{ position: 'absolute', top: 2, right: 0, minWidth: 18, height: 18, fontSize: 11, padding: '0 4px' }} />}</button>}
         <button type="button" style={iconBtn} onClick={signOut} aria-label="Cerrar sesión"><Icon name="LogOut" /></button>
       </div>} />
       <div className="screen">
