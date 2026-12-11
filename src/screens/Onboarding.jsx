@@ -5,7 +5,7 @@ import { friendly, saveSpecialist, uploadPortfolioPhoto } from '../lib/api';
 
 // Registro de una marca en 5 pasos, guiado por Rolpi.
 const TIPS = [
-  { e: 'waving', t: 'Hola, soy Rolpi. Te ayudo a sumar tu marca a la red en dos minutos.' },
+  { e: 'waving', t: 'Hola, soy Rolpi. Aquí registras el servicio que ofreces a otras marcas. Te toma dos minutos.' },
   { e: 'explaining', t: 'Elige lo que más vendes. Así sé a qué clientes mandarte.' },
   { e: 'thinking', t: 'Si cotizas a la medida, está bien. Un "desde" ayuda al cliente a saber si le alcanza.' },
   { e: 'explaining', t: 'Agrega hasta 4 trabajos y dónde ver más de ti. Los clientes deciden más rápido cuando ven ejemplos.' },

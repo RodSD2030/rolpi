@@ -1,10 +1,11 @@
 import React from 'react';
 import { Btn, Field, TextInput, TopBar } from '../components/ui.jsx';
 import { Olpi } from '../components/Olpi.jsx';
+import { DEMO } from '../lib/supabase';
 import { friendly, sendPasswordReset, signIn, signUp } from '../lib/api';
 
 export default function Auth() {
-  const [mode, setMode] = React.useState('signup');
+  const [mode, setMode] = React.useState('choose');
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [busy, setBusy] = React.useState(false);
@@ -32,6 +33,25 @@ export default function Auth() {
     try { await sendPasswordReset(email.trim()); setNotice('Te mandamos un correo para cambiar tu contraseña.'); } catch (err) { setError(friendly(err)); }
   }
 
+  if (mode === 'choose') {
+    return (
+      <>
+        <TopBar />
+        <div className="screen" style={{ justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
+          <Olpi expression="waving" size={150} />
+          <h1 className="h1">¡Hola! Soy Rolpi</h1>
+          <div className="muted" style={{ maxWidth: 320 }}>¿Qué quieres hacer?</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }}>
+            <Btn icon="ArrowRight" onClick={() => { window.location.href = `/r/olpros${DEMO ? '?demo' : ''}`; }}>Busco ayuda para mi negocio</Btn>
+            <Btn variant="outline" onClick={() => setMode('signup')}>Quiero sumar mi marca a la red</Btn>
+            <div className="muted" style={{ fontSize: 13, lineHeight: 1.45 }}>Sumar tu marca es para negocios que ofrecen servicios a otras marcas: marketplaces, identidad, registro de marca o CRM.</div>
+          </div>
+          <button type="button" className="link" onClick={() => setMode('signin')}>Ya tengo cuenta</button>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <TopBar />
@@ -39,7 +59,7 @@ export default function Auth() {
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center', padding: '8px 0 4px' }}>
           <Olpi expression="waving" pose="waving" size={150} />
           <h1 className="h1">{signup ? 'Suma tu marca a la red' : 'Qué bueno verte de nuevo'}</h1>
-          <div className="muted" style={{ maxWidth: 320 }}>{signup ? 'Soy Rolpi. Crea tu cuenta y te ayudo a registrar tu marca en dos minutos.' : 'Entra para ver tu perfil y tu link.'}</div>
+          <div className="muted" style={{ maxWidth: 320 }}>{signup ? 'Esta cuenta es para negocios que ofrecen servicios a otras marcas. Créala y te ayudo a registrar tu marca en dos minutos.' : 'Entra para ver tu perfil y tu link.'}</div>
         </div>
         <Field label="Correo"><TextInput type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" /></Field>
         <Field label="Contraseña" hint={signup ? 'Mínimo 8 caracteres.' : undefined}><TextInput type="password" autoComplete={signup ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
@@ -49,6 +69,7 @@ export default function Auth() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
           <button type="button" className="link" onClick={() => { setMode(signup ? 'signin' : 'signup'); setError(''); setNotice(''); }}>{signup ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'}</button>
           {!signup && <button type="button" className="link" onClick={reset}>Olvidé mi contraseña</button>}
+          <button type="button" className="link" onClick={() => { setMode('choose'); setError(''); setNotice(''); }}>Volver al inicio</button>
         </div>
       </form>
     </>
