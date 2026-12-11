@@ -23,7 +23,15 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
   const [error, setError] = React.useState('');
   const fileRef = React.useRef(null);
   const set = (k, v) => setD((p) => ({ ...p, [k]: v }));
-  const can = [d.name.trim() && d.specialty.trim() && d.category && linkSlug(d.name).length >= 2, d.services.length > 0, d.price_unit === CUSTOM_UNIT || Number(d.price_amount) > 0, true, true][i];
+  const can = [d.name.trim() && d.specialty.trim() && d.category && linkSlug(d.name).length >= 2, d.services.length > 0 || newSvc.trim().length > 0, d.price_unit === CUSTOM_UNIT || Number(d.price_amount) > 0, true, true][i];
+  const addSvc = (extra = d.services) => {
+    const v = newSvc.trim();
+    setNewSvc('');
+    if (!v || extra.includes(v)) return extra;
+    const next = [...extra, v];
+    set('services', next);
+    return next;
+  };
   const toggleSvc = (s) => set('services', d.services.includes(s) ? d.services.filter((x) => x !== s) : [...d.services, s]);
 
   async function addPhoto(e) {
@@ -37,11 +45,23 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
 
   async function next() {
     setError('');
+    let draft = d;
+    if (i === 1 && newSvc.trim()) draft = { ...draft, services: addSvc(d.services) };
+    if (i === 4 && tq.trim()) {
+      draft = { ...draft, testimonials: [...draft.testimonials, { q: tq.trim(), by: tb.trim() || 'Cliente' }].slice(0, 3) };
+      setD(draft); setTq(''); setTb('');
+    }
     if (i < 4) { setI(i + 1); return; }
     setBusy(true);
-    try { onDone(await saveSpecialist(user, d, existing)); } catch (err) { setError(friendly(err)); setBusy(false); }
+    try { onDone(await saveSpecialist(user, draft, existing)); } catch (err) { setError(friendly(err)); setBusy(false); }
   }
 
+  const missing = [
+    [!d.name.trim() && 'el nombre de tu marca', !d.specialty.trim() && 'tu especialidad', !d.category && 'el área', d.name.trim() && linkSlug(d.name).length < 2 && 'un nombre con al menos 2 letras o números'].filter(Boolean),
+    ['al menos un servicio'].filter(() => !can),
+    ['cuánto cobras (o elige "A la medida")'].filter(() => !can),
+    [], [],
+  ][i];
   const tip = TIPS[i];
   return (
     <>
@@ -72,8 +92,8 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
           </div>
           <Field label="¿Falta alguno?">
             <div style={{ display: 'flex', gap: 8 }}>
-              <TextInput value={newSvc} onChange={(e) => setNewSvc(e.target.value)} placeholder="Escribe otro servicio" />
-              <button type="button" onClick={() => { const v = newSvc.trim(); if (v && !d.services.includes(v)) set('services', [...d.services, v]); setNewSvc(''); }} style={{ ...iconBtn, width: 50, height: 50, borderRadius: 14, background: 'var(--olpros-navy)', color: '#fff' }} aria-label="Agregar servicio"><Icon name="Plus" size={22} /></button>
+              <TextInput value={newSvc} onChange={(e) => setNewSvc(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSvc(); } }} enterKeyHint="done" placeholder="Escribe otro servicio" />
+              <button type="button" onClick={() => addSvc()} style={{ ...iconBtn, width: 50, height: 50, borderRadius: 14, background: 'var(--olpros-navy)', color: '#fff' }} aria-label="Agregar servicio"><Icon name="Plus" size={22} /></button>
             </div>
           </Field>
         </>}
@@ -148,6 +168,7 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
         {error && <div className="error" role="alert">{error}</div>}
       </div>
       <div className="footer">
+        {!can && missing.length > 0 && <div className="muted" role="status" style={{ textAlign: 'center', marginBottom: 8 }}>Para seguir falta: {missing.join(', ')}.</div>}
         <Btn type="button" disabled={!can || busy} onClick={next} icon="ArrowRight">{i === 4 ? (busy ? 'Guardando…' : existing ? 'Guardar cambios' : 'Enviar a revisión') : 'Siguiente'}</Btn>
       </div>
     </>

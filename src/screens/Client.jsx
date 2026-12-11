@@ -61,7 +61,7 @@ export default function Client({ slug }) {
         <Olpi expression="waving" size={150} />
         <h1 className="h1">¡Hola! Soy Rolpi</h1>
         <div className="muted" style={{ maxWidth: 320 }}>
-          {referrer ? `${referrer.name} te recomendó conmigo. ` : ''}Contesta 5 preguntas rápidas y te digo en qué enfocarte para vender más en Amazon y Mercado Libre.
+          {referrer && referrer.slug !== OLPROS_SLUG ? `${referrer.name} te recomendó conmigo. ` : ''}Contesta 5 preguntas rápidas y te digo en qué enfocarte para que tu marca venda más, en Amazon, Mercado Libre y más.
         </div>
       </div>
       <div className="footer"><Btn icon="ArrowRight" onClick={() => { trackEvent(slug, 'start'); setStep('q'); }}>Hacer mi diagnóstico</Btn></div>
@@ -134,7 +134,7 @@ export default function Client({ slug }) {
       <div className="screen">
         <OlpiSays expression="explaining" talkKey="contact">Déjame tus datos y {pick.name} te contacta.</OlpiSays>
         <Field label="Tu nombre"><TextInput value={form.name} maxLength={80} autoComplete="name" onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
-        <Field label="Tu WhatsApp o teléfono"><TextInput inputMode="tel" value={form.phone} maxLength={30} autoComplete="tel" onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="55 1234 5678" /></Field>
+        <Field label="Tu WhatsApp o teléfono" hint="Con lada, para que te puedan escribir."><TextInput inputMode="tel" value={form.phone} maxLength={30} autoComplete="tel" onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="55 1234 5678" /></Field>
         <Field label="Tu correo (opcional)"><TextInput type="email" value={form.email} maxLength={120} autoComplete="email" onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
         <div aria-hidden="true" style={{ position: 'absolute', left: -9999, width: 1, height: 1, overflow: 'hidden' }}>
           <label>No llenes este campo<input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label>
@@ -142,7 +142,10 @@ export default function Client({ slug }) {
         <Field label="Tu mensaje"><TextInput area value={form.message} maxLength={600} onChange={(e) => setForm({ ...form, message: e.target.value })} /></Field>
         {error && <div className="error" role="alert">{error}</div>}
       </div>
-      <div className="footer"><Btn icon="Send" disabled={busy || !form.name.trim() || form.phone.replace(/\D/g, '').length < 8} onClick={send}>{busy ? 'Enviando…' : 'Enviar mensaje'}</Btn></div>
+      <div className="footer">
+        {(!form.name.trim() || form.phone.replace(/\D/g, '').length < 8) && <div className="muted" role="status" style={{ textAlign: 'center', marginBottom: 8 }}>Para enviar falta: {[!form.name.trim() && 'tu nombre', form.phone.replace(/\D/g, '').length < 8 && 'tu teléfono (con lada)'].filter(Boolean).join(' y ')}.</div>}
+        <Btn icon="Send" disabled={busy || !form.name.trim() || form.phone.replace(/\D/g, '').length < 8} onClick={send}>{busy ? 'Enviando…' : 'Enviar mensaje'}</Btn>
+      </div>
     </>
   );
 

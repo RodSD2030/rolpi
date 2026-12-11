@@ -12,12 +12,15 @@ export default function Auth() {
   const [error, setError] = React.useState('');
   const [notice, setNotice] = React.useState('');
   const signup = mode === 'signup';
-  const ok = /\S+@\S+\.\S+/.test(email) && password.length >= 8;
+  const emailOk = /\S+@\S+\.\S+/.test(email);
 
   async function submit(e) {
     e.preventDefault();
-    if (!ok || busy) return;
-    setBusy(true); setError(''); setNotice('');
+    if (busy) return;
+    setError(''); setNotice('');
+    if (!emailOk) { setError('Escribe tu correo completo, por ejemplo tu@correo.com.'); return; }
+    if (!password || (signup && password.length < 8)) { setError(signup ? 'La contraseña necesita al menos 8 caracteres.' : 'Escribe tu contraseña.'); return; }
+    setBusy(true);
     try {
       if (signup) {
         const r = await signUp(email.trim(), password);
@@ -29,7 +32,7 @@ export default function Auth() {
 
   async function reset() {
     setError(''); setNotice('');
-    if (!/\S+@\S+\.\S+/.test(email)) { setError('Escribe tu correo arriba y vuelve a tocar aquí.'); return; }
+    if (!emailOk) { setError('Escribe tu correo arriba y vuelve a tocar aquí.'); return; }
     try { await sendPasswordReset(email.trim()); setNotice('Te mandamos un correo para cambiar tu contraseña.'); } catch (err) { setError(friendly(err)); }
   }
 
@@ -65,7 +68,7 @@ export default function Auth() {
         <Field label="Contraseña" hint={signup ? 'Mínimo 8 caracteres.' : undefined}><TextInput type="password" autoComplete={signup ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         {error && <div className="error" role="alert">{error}</div>}
         {notice && <div role="status" style={{ background: 'var(--olpros-teal-pale)', color: 'var(--olpros-navy)', borderRadius: 14, padding: '12px 14px', font: '500 14px/1.45 var(--font-body)' }}>{notice}</div>}
-        <Btn type="submit" disabled={!ok || busy} icon="ArrowRight">{busy ? 'Un momento…' : signup ? 'Crear cuenta' : 'Entrar'}</Btn>
+        <Btn type="submit" disabled={busy} icon="ArrowRight">{busy ? 'Un momento…' : signup ? 'Crear cuenta' : 'Entrar'}</Btn>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
           <button type="button" className="link" onClick={() => { setMode(signup ? 'signin' : 'signup'); setError(''); setNotice(''); }}>{signup ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'}</button>
           {!signup && <button type="button" className="link" onClick={reset}>Olvidé mi contraseña</button>}
