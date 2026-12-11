@@ -52,10 +52,11 @@ export default function Client({ slug }) {
   const areas = React.useMemo(() => diagnose(ans, brands || [], referrer && referrer.id), [ans, brands, referrer]);
   const q = QUESTIONS[k];
 
+  const doorKind = ((pick && doorsOf(pick).find((x) => x.name === door)) || {}).kind;
   function openProfile(b) { setDoor((doorsOf(b)[0] || {}).name || ''); nav('profile', k, b); }
   function startContact() {
     const area = areas.find((a) => a.specialists.some((s) => s.id === pick.id));
-    setForm((f) => ({ ...f, message: `Hola, Rolpi me recomendó con ustedes${door ? ` y me interesa: ${door}` : area ? ` para ${area.title.toLowerCase()}` : ''}. ¿Me dan más información?` }));
+    setForm((f) => ({ ...f, message: `Hola, Rolpi me recomendó con ustedes${door ? ` y ${doorKind === 'llamada' ? 'quiero agendar una llamada para' : 'me interesa'}: ${door}` : area ? ` para ${area.title.toLowerCase()}` : ''}. ¿Me dan más información?` }));
     setError(''); opened.current = Date.now(); nav('contact', k, pick);
   }
   async function send() {
@@ -148,7 +149,7 @@ export default function Client({ slug }) {
     <>
       {bar(back)}
       <div className="screen"><ProfileView s={pick} door={door} onDoor={doorsOf(pick).length > 1 ? setDoor : undefined} /></div>
-      <div className="footer"><Btn icon="MessageCircle" onClick={startContact}>{pick.slug === OLPROS_SLUG ? 'Hablar con OLPROS' : `Escribirle a ${pick.name}`}</Btn></div>
+      <div className="footer"><Btn icon="MessageCircle" onClick={startContact}>{doorKind === 'llamada' ? `Pedir una llamada con ${pick.name}` : pick.slug === OLPROS_SLUG ? 'Hablar con OLPROS' : `Escribirle a ${pick.name}`}</Btn></div>
     </>
   );
 

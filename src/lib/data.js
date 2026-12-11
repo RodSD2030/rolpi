@@ -9,10 +9,10 @@ export const CATS = {
 };
 
 export const SERVICE_SUGGESTIONS = {
-  marketplaces: ['Alta en Amazon y Mercado Libre', 'Posicionamiento de publicaciones', 'Contenido A+', 'Publicidad dentro del marketplace'],
-  identidad: ['Manual de identidad', 'Logotipo', 'Paleta de colores y tipografías', 'Aplicaciones de marca'],
-  registro: ['Búsqueda de anterioridades', 'Registro de marca ante el IMPI', 'Seguimiento del trámite', 'Renovaciones'],
-  crm: ['Implementación de CRM', 'Seguimiento de clientes', 'Relaciones públicas', 'Manejo de reputación'],
+  marketplaces: ['Lanzamiento de tu cuenta en Amazon o Mercado Libre', 'Diagnóstico y plan de acción', 'Consultoría 360'],
+  identidad: ['Identidad de marca completa', 'Logotipo y paleta de colores', 'Manual de identidad y aplicaciones'],
+  registro: ['Registro de marca (incluye estudio de factibilidad)', 'Solo estudio de factibilidad', 'Seguimiento de tu trámite'],
+  crm: ['Implementación de tu CRM', 'Seguimiento de clientes', 'Manejo de reputación'],
   otra: [],
 };
 

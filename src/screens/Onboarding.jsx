@@ -45,6 +45,7 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
   // Consejos de Rolpi según lo que va escribiendo.
   const advice = (() => {
     if (!named.length) return null;
+    if (d.category === 'registro' && named.some((x) => /registro/i.test(x.name)) && !named.some((x) => /factibilidad|anterioridad/i.test(x.name))) return 'Para registrar una marca primero hay que saber si se puede. Te conviene incluir el estudio de factibilidad dentro del registro, y ofrecerlo también solo, para quien ya tiene quién registre.';
     const mixed = named.find((x) => / y | \+ |,/.test(x.name));
     if (mixed) return `"${mixed.name}" parece juntar varias cosas. ¿Lo dejamos como un solo paquete con nombre claro, o lo separamos en dos puertas?`;
     if (named.length > 1 && named.every((x) => x.kind === 'cotizacion')) return 'Si alguna puerta lleva "Desde $…", el cliente sabe si le alcanza y te llegan clientes más listos.';
