@@ -59,3 +59,7 @@ En Supabase, SQL Editor, corre `supabase/paso5-seguimiento-estadisticas.sql`. Ca
 - Avisos push: botón "Activar avisos en este aparato" en la pantalla de inicio. En iPhone solo funcionan si la app está agregada a la pantalla de inicio.
 - Netlify, variables de entorno nuevas: `VAPID_PRIVATE_KEY` (llave privada) y opcional `VAPID_SUBJECT` (`mailto:rodrigo@olpros.com.mx`). `NOTIFY_SECRET` es la misma del paso 3. La llave pública va en `.env` (`VITE_VAPID_PUBLIC_KEY`).
 - Supabase: correr `supabase/paso6-notificaciones.sql` (cambiar `PON_AQUI_EL_SECRETO` por `NOTIFY_SECRET`) y activar la extensión `pg_cron` (Database → Extensions) para los recordatorios cada hora (9 a 20 h, hora CDMX, máximo uno cada 11 horas por persona).
+
+## Paso 7: puertas, pie de foto y testimonios por tipo
+
+Corre `supabase/paso7-puertas.sql` una vez en Supabase (SQL Editor). Agrega las columnas `doors` (hasta 3 servicios por marca) y `portfolio_notes` (pie de foto). Si todavía no se corre, la app guarda el perfil sin esas columnas y sigue funcionando.

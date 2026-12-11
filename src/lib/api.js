@@ -87,18 +87,29 @@ export async function isAdmin(user) {
 }
 
 // ───────────── especialistas ─────────────
-const clean = (d) => ({
+const clean = (d) => {
+  const doors = (d.doors || []).filter((x) => (x.name || '').trim()).slice(0, 3).map((x) => ({ name: x.name.trim().slice(0, 60), desc: (x.desc || '').trim().slice(0, 160), kind: x.kind || 'cotizacion', amount: x.kind === 'precio' ? String(Number(x.amount) || '') : '', unit: x.unit || 'por proyecto' }));
+  const priced = doors.find((x) => x.kind === 'precio' && Number(x.amount) > 0);
+  const portfolio = d.portfolio || [];
+  return {
   name: d.name.trim(),
   specialty: (d.specialty || '').trim(),
   category: d.category,
   about: (d.about || '').trim(),
-  services: d.services || [],
-  price_unit: d.price_unit,
-  price_amount: Number(d.price_amount) > 0 ? Number(d.price_amount) : null,
+  services: doors.map((x) => x.name),
+  doors,
+  price_unit: priced ? priced.unit : 'A la medida',
+  price_amount: priced ? Number(priced.amount) : null,
   links: Object.fromEntries(Object.entries(d.links || {}).map(([k, v]) => [k, (v || '').trim()]).filter(([, v]) => v)),
-  portfolio: d.portfolio || [],
+  portfolio,
+  portfolio_notes: portfolio.map((_, i) => ((d.portfolio_notes || [])[i] || '').trim().slice(0, 100)),
   testimonials: d.testimonials || [],
-});
+  };
+};
+// Si todavía no se corrió paso7.sql, la base no conoce las columnas nuevas: guardamos sin ellas para no estorbar.
+const NEW_COLS = ['doors', 'portfolio_notes'];
+const missingCol = (e) => /doors|portfolio_notes/.test(String((e && e.message) || e)) && /column|schema cache/i.test(String((e && e.message) || e));
+const withoutNew = (row) => Object.fromEntries(Object.entries(row).filter(([k]) => !NEW_COLS.includes(k)));
 
 export async function getMySpecialist(user) {
   if (DEMO) return demoDb().specialists.find((s) => s.owner === user.id) || null;
@@ -120,8 +131,12 @@ export async function saveSpecialist(user, draft, existing) {
     const s = { id: uid(), owner: user.id, slug, contact_email: user.email, status: 'pending', review_note: '', created_at: new Date().toISOString(), ...row };
     db.specialists.push(s); save(db); return s;
   }
-  if (existing) return must(await supabase.from('specialists').update(row).eq('id', existing.id).select().single());
-  return must(await supabase.from('specialists').insert({ ...row, owner: user.id, slug: linkSlug(row.name), contact_email: user.email }).select().single());
+  const run = (r) => (existing
+    ? supabase.from('specialists').update(r).eq('id', existing.id).select().single()
+    : supabase.from('specialists').insert({ ...r, owner: user.id, slug: linkSlug(row.name), contact_email: user.email }).select().single());
+  let res = await run(row);
+  if (res.error && missingCol(res.error)) res = await run(withoutNew(row));
+  return must(res);
 }
 
 export async function uploadPortfolioPhoto(user, file) {

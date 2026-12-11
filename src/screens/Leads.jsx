@@ -36,6 +36,7 @@ export default function Leads({ title = 'Clientes que te escribieron', emptyText
           <div className="muted" style={{ fontSize: 13 }}>
             {r.wants ? `Quiere hablar con ${r.wants.name}` : ''}{r.referrer ? `${r.wants ? ' · ' : ''}Llegó por ${r.referrer.name}` : ''}
           </div>
+          {r.answers && r.answers.door && <div style={{ font: '700 14px var(--font-body)', color: 'var(--olpros-teal-shade)' }}>Le interesa: {r.answers.door}</div>}
           {r.message && <div style={{ font: '400 15px/1.45 var(--font-body)' }}>{r.message}</div>}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{(r.areas || []).map((a) => <Tag key={a}>{CATS[a] || a}</Tag>)}</div>
           <details>

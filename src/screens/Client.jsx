@@ -2,7 +2,7 @@ import React from 'react';
 import { Avatar, Btn, Chip, Field, Icon, OlpiSays, Tag, TextInput, iconBtn } from '../components/ui.jsx';
 import { Olpi } from '../components/Olpi.jsx';
 import ProfileView from '../components/ProfileView.jsx';
-import { CATS, LEVEL_LABEL, OLPROS_SLUG, QUESTIONS, diagnose } from '../lib/data';
+import { CATS, LEVEL_LABEL, OLPROS_SLUG, QUESTIONS, diagnose, doorsOf } from '../lib/data';
 import { friendly, listApproved, submitLead, trackEvent } from '../lib/api';
 
 const NAVY = 'var(--olpros-navy)';
@@ -14,6 +14,7 @@ export default function Client({ slug }) {
   const [k, setK] = React.useState(0);
   const [ans, setAns] = React.useState({});
   const [pick, setPick] = React.useState(null);
+  const [door, setDoor] = React.useState('');
   const [form, setForm] = React.useState({ name: '', phone: '', email: '', message: '' });
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
@@ -51,10 +52,10 @@ export default function Client({ slug }) {
   const areas = React.useMemo(() => diagnose(ans, brands || [], referrer && referrer.id), [ans, brands, referrer]);
   const q = QUESTIONS[k];
 
-  function openProfile(b) { nav('profile', k, b); }
+  function openProfile(b) { setDoor((doorsOf(b)[0] || {}).name || ''); nav('profile', k, b); }
   function startContact() {
     const area = areas.find((a) => a.specialists.some((s) => s.id === pick.id));
-    setForm((f) => ({ ...f, message: f.message || `Hola, Rolpi me recomendó con ustedes${area ? ` para ${area.title.toLowerCase()}` : ''}. ¿Me dan más información?` }));
+    setForm((f) => ({ ...f, message: `Hola, Rolpi me recomendó con ustedes${door ? ` y me interesa: ${door}` : area ? ` para ${area.title.toLowerCase()}` : ''}. ¿Me dan más información?` }));
     setError(''); opened.current = Date.now(); nav('contact', k, pick);
   }
   async function send() {
@@ -62,7 +63,7 @@ export default function Client({ slug }) {
     if (trap || Date.now() - opened.current < 3000) { nav('done', k, pick, true); return; }
     setBusy(true); setError('');
     try {
-      await submitLead({ slug, wantsId: pick.id, name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), message: form.message.trim(), answers: ans, areas: areas.map((a) => a.cat) });
+      await submitLead({ slug, wantsId: pick.id, name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), message: form.message.trim(), answers: { ...ans, ...(door ? { door } : {}) }, areas: areas.map((a) => a.cat) });
       nav('done', k, pick, true);
     } catch (err) { setError(friendly(err)); }
     setBusy(false);
@@ -131,7 +132,7 @@ export default function Client({ slug }) {
                 <Avatar name={b.name} size={42} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ font: '700 16px var(--font-body)', color: NAVY }}>{b.name}</div>
-                  <div style={{ font: '400 13px var(--font-body)', color: 'var(--muted)' }}>{b.specialty || CATS[b.category]}</div>
+                  <div style={{ font: '400 13px var(--font-body)', color: 'var(--muted)' }}>{(doorsOf(b)[0] || {}).name || b.specialty || CATS[b.category]}</div>
                 </div>
                 <Icon name="ArrowRight" size={18} color={NAVY} />
               </button>
@@ -146,7 +147,7 @@ export default function Client({ slug }) {
   if (step === 'profile') return (
     <>
       {bar(back)}
-      <div className="screen"><ProfileView s={pick} /></div>
+      <div className="screen"><ProfileView s={pick} door={door} onDoor={doorsOf(pick).length > 1 ? setDoor : undefined} /></div>
       <div className="footer"><Btn icon="MessageCircle" onClick={startContact}>{pick.slug === OLPROS_SLUG ? 'Hablar con OLPROS' : `Escribirle a ${pick.name}`}</Btn></div>
     </>
   );

@@ -29,8 +29,21 @@ export const SPEC_LINKS = [
 
 export const EMPTY_DRAFT = {
   name: '', specialty: '', category: '', about: '', services: [],
-  price_unit: CUSTOM_UNIT, price_amount: '', links: {}, portfolio: [], testimonials: [],
+  price_unit: CUSTOM_UNIT, price_amount: '', links: {}, portfolio: [], portfolio_notes: [], testimonials: [], doors: [],
 };
+
+// Cada marca tiene como máximo 3 "puertas": lo que Rolpi le muestra al cliente.
+export const MAX_DOORS = 3;
+export const DOOR_KINDS = { precio: 'Desde un precio', cotizacion: 'Cotización a la medida', llamada: 'Primero una llamada' };
+export const UNIT_OPTS = ['por proyecto', 'al mes', 'por sesión'];
+export const TESTI_KINDS = { todo: 'Le hice todo', oriente: 'Lo orienté', mejoro: 'Ya vendía y mejoró' };
+export const emptyDoor = () => ({ name: '', desc: '', kind: 'cotizacion', amount: '', unit: 'por proyecto' });
+export const doorPrice = (d) => (d.kind === 'precio' && Number(d.amount) > 0 ? `Desde $${fmtMoney(d.amount)} ${d.unit || 'por proyecto'}` : d.kind === 'llamada' ? 'Primero una llamada' : 'Cotización a la medida');
+// Perfiles anteriores a las puertas: sus servicios se vuelven puertas.
+export function doorsOf(s) {
+  if (Array.isArray(s.doors) && s.doors.length) return s.doors;
+  return (s.services || []).slice(0, MAX_DOORS).map((name, i) => ({ name, desc: '', kind: i === 0 && Number(s.price_amount) > 0 ? 'precio' : 'cotizacion', amount: i === 0 && s.price_amount ? String(s.price_amount) : '', unit: i === 0 && PRICE_UNITS.includes(s.price_unit) && s.price_unit !== CUSTOM_UNIT ? s.price_unit : 'por proyecto' }));
+}
 
 export const fmtMoney = (n) => Number(n || 0).toLocaleString('es-MX');
 
