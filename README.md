@@ -46,3 +46,6 @@ Agrega `?demo` al final de la dirección para el modo demo: no toca la base, tod
 1. Cuenta en resend.com y una API key. En Netlify (Site configuration → Environment variables) agrega `RESEND_API_KEY` y `NOTIFY_SECRET` (una frase larga que tú inventes). Vuelve a publicar el sitio.
 2. En Supabase, SQL Editor, corre `supabase/paso3-avisos.sql` cambiando `PON_AQUI_EL_SECRETO` por esa misma frase.
 3. Con el correo de prueba de Resend solo se puede mandar al correo con el que abriste la cuenta. Para mandar a más personas, verifica el dominio de OLPROS en Resend y agrega `AVISOS_FROM` (por ejemplo `Rolpi <avisos@olpros.com.mx>`).
+
+## Paso 4: protección contra spam
+En Supabase, SQL Editor, corre `supabase/paso4-spam.sql`. Límite: 3 solicitudes por teléfono por hora y 120 en total por hora. El formulario además trae un campo escondido y un tiempo mínimo para frenar robots.

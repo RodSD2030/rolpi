@@ -17,6 +17,8 @@ export default function Client({ slug }) {
   const [form, setForm] = React.useState({ name: '', phone: '', email: '', message: '' });
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
+  const [trap, setTrap] = React.useState(''); // campo escondido: solo los robots lo llenan
+  const opened = React.useRef(0);
 
   React.useEffect(() => { listApproved().then(setBrands).catch(() => setBrands([])); }, []);
 
@@ -28,9 +30,11 @@ export default function Client({ slug }) {
   function startContact() {
     const area = areas.find((a) => a.specialists.some((s) => s.id === pick.id));
     setForm((f) => ({ ...f, message: f.message || `Hola, Rolpi me recomendó con ustedes${area ? ` para ${area.title.toLowerCase()}` : ''}. ¿Me dan más información?` }));
-    setError(''); setStep('contact');
+    setError(''); opened.current = Date.now(); setStep('contact');
   }
   async function send() {
+    // Un robot llena el campo escondido o envía en menos de 3 segundos: le decimos que salió bien y no guardamos nada.
+    if (trap || Date.now() - opened.current < 3000) { setStep('done'); return; }
     setBusy(true); setError('');
     try {
       await submitLead({ slug, wantsId: pick.id, name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), message: form.message.trim(), answers: ans, areas: areas.map((a) => a.cat) });
@@ -130,6 +134,9 @@ export default function Client({ slug }) {
         <Field label="Tu nombre"><TextInput value={form.name} maxLength={80} autoComplete="name" onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
         <Field label="Tu WhatsApp o teléfono"><TextInput inputMode="tel" value={form.phone} maxLength={30} autoComplete="tel" onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="55 1234 5678" /></Field>
         <Field label="Tu correo (opcional)"><TextInput type="email" value={form.email} maxLength={120} autoComplete="email" onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
+        <div aria-hidden="true" style={{ position: 'absolute', left: -9999, width: 1, height: 1, overflow: 'hidden' }}>
+          <label>No llenes este campo<input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label>
+        </div>
         <Field label="Tu mensaje"><TextInput area value={form.message} maxLength={600} onChange={(e) => setForm({ ...form, message: e.target.value })} /></Field>
         {error && <div className="error" role="alert">{error}</div>}
       </div>
