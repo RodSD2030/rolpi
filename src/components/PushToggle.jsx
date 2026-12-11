@@ -20,7 +20,7 @@ export default function PushToggle() {
   async function off() { setBusy(true); await disablePush(); setSt(await pushState()); setBusy(false); }
 
   const box = { background: 'var(--olpros-gray-100)', borderRadius: 16, padding: '12px 14px', font: '400 14px/1.45 var(--font-body)', display: 'flex', flexDirection: 'column', gap: 8 };
-  if (st === 'needs-install') return <div style={box}><b>Avisos en tu iPhone</b>Para que Rolpi te avise, primero agrégalo a tu pantalla de inicio: toca el botón Compartir y luego “Agregar a pantalla de inicio”. Ábrelo desde ahí y aquí aparece el botón para activar los avisos.</div>;
+  if (st === 'needs-install') return null; // lo explica el recuadro "Instala Rolpi"
   if (st === 'denied') return <div style={box}><b>Los avisos están bloqueados</b>Actívalos en los ajustes de notificaciones de tu navegador o de la app para este sitio y vuelve a abrir Rolpi.</div>;
   if (st === 'on') return null; // ya está activo: no hace falta mostrar nada
   return (

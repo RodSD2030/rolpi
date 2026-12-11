@@ -12,6 +12,7 @@ import { DEMO } from './lib/supabase';
 import { EMPTY_DRAFT } from './lib/data';
 import usePending from './lib/usePending';
 import PushToggle from './components/PushToggle.jsx';
+import InstallPrompt from './components/InstallPrompt.jsx';
 import { getMySpecialist, getUser, isAdmin, onAuthChange, signOut } from './lib/api';
 
 const toDraft = (s) => ({ ...EMPTY_DRAFT, ...s, price_amount: s.price_amount ? String(s.price_amount) : '' });
@@ -94,6 +95,7 @@ function AdminLanding({ onView }) {
         <Olpi expression={face} size={130} />
         <h1 className="h1">Panel de OLPROS</h1>
         <div className="muted">{p.ready && p.count > 0 ? p.text : 'Revisa las marcas que se registran, o registra la marca de OLPROS.'}</div>
+        <InstallPrompt />
         <PushToggle />
         <Btn icon="ShieldCheck" onClick={() => onView('admin')}>Revisar marcas{p.brandsCount > 0 && <Dot n={p.brandsCount} />}</Btn>
         <Btn variant="outline" icon="Users" onClick={() => onView('leads')}>Ver clientes{p.leadsCount > 0 && <Dot n={p.leadsCount} />}</Btn>

@@ -7,6 +7,7 @@ import { signOut } from '../lib/api';
 import Leads from './Leads.jsx';
 import usePending from '../lib/usePending';
 import PushToggle from '../components/PushToggle.jsx';
+import InstallPrompt from '../components/InstallPrompt.jsx';
 
 const MSG = {
   pending: { e: 'thinking', t: 'Ya tengo tu perfil. OLPROS lo está revisando; en cuanto lo aprueben te aparece aquí tu link.' },
@@ -34,6 +35,7 @@ export default function Home({ specialist, admin, onEdit, onAdmin }) {
         {p.ready && p.count > 0
           ? <OlpiSays expression={p.mood} talkKey={p.mood + p.count}><b>{p.text}</b></OlpiSays>
           : <OlpiSays expression={m.e} talkKey={s.status}>{m.t}</OlpiSays>}
+        <InstallPrompt />
         <PushToggle />
 
         {s.status === 'approved' && (
