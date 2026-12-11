@@ -1,7 +1,7 @@
 import React from 'react';
 import { Avatar, Btn, Chip, Field, Icon, OlpiSays, TextInput, iconBtn } from '../components/ui.jsx';
 import { CATS, CUSTOM_UNIT, PRICE_UNITS, SERVICE_SUGGESTIONS, SPEC_LINKS, linkSlug, priceLabel } from '../lib/data';
-import { friendly, saveSpecialist, uploadPortfolioPhoto } from '../lib/api';
+import { friendly, saveSpecialist, signOut, uploadPortfolioPhoto } from '../lib/api';
 
 // Registro de una marca en 5 pasos, guiado por Rolpi.
 const TIPS = [
@@ -49,6 +49,7 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
         <button type="button" onClick={() => (i > 0 ? setI(i - 1) : onCancel && onCancel())} style={{ ...iconBtn, visibility: i > 0 || onCancel ? 'visible' : 'hidden' }} aria-label="Atrás"><Icon name="ChevronLeft" size={26} /></button>
         <div style={{ flex: 1, display: 'flex', gap: 5 }} aria-hidden="true">{[0, 1, 2, 3, 4].map((k) => <div key={k} style={{ flex: 1, height: 6, borderRadius: 3, background: k <= i ? 'var(--olpros-teal)' : 'var(--olpros-gray-200)' }} />)}</div>
         <div style={{ font: '600 13px var(--font-body)', color: 'var(--muted)', marginLeft: 8 }}>{i + 1} de 5</div>
+        <button type="button" onClick={signOut} style={{ ...iconBtn, width: 40, height: 40 }} aria-label="Cerrar sesión"><Icon name="LogOut" size={20} /></button>
       </div>
       <div className="screen" style={{ paddingTop: 14 }}>
         <OlpiSays expression={tip.e} talkKey={i}>{tip.t}</OlpiSays>
