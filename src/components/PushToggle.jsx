@@ -22,17 +22,7 @@ export default function PushToggle() {
   const box = { background: 'var(--olpros-gray-100)', borderRadius: 16, padding: '12px 14px', font: '400 14px/1.45 var(--font-body)', display: 'flex', flexDirection: 'column', gap: 8 };
   if (st === 'needs-install') return <div style={box}><b>Avisos en tu iPhone</b>Para que Rolpi te avise, primero agrégalo a tu pantalla de inicio: toca el botón Compartir y luego “Agregar a pantalla de inicio”. Ábrelo desde ahí y aquí aparece el botón para activar los avisos.</div>;
   if (st === 'denied') return <div style={box}><b>Los avisos están bloqueados</b>Actívalos en los ajustes de notificaciones de tu navegador o de la app para este sitio y vuelve a abrir Rolpi.</div>;
-  if (st === 'on') return (
-    <div style={box}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <span>Avisos activados en este aparato.</span>
-        <button type="button" onClick={off} disabled={busy} style={{ background: 'none', border: 0, color: 'var(--olpros-navy)', font: '600 13px var(--font-body)', textDecoration: 'underline', cursor: 'pointer', minHeight: 44 }}>Apagar</button>
-      </div>
-      <Btn variant="outline" icon="Bell" onClick={test} disabled={busy}>Mandarme un aviso de prueba</Btn>
-      {note && <div role="status">{note}</div>}
-      {error && <div className="error" role="alert">{error}</div>}
-    </div>
-  );
+  if (st === 'on') return null; // ya está activo: no hace falta mostrar nada
   return (
     <div style={box}>
       <span>Rolpi te avisa cuando tengas algo pendiente. Entre más tiempo pasa, más se preocupa.</span>
