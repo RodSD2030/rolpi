@@ -80,6 +80,9 @@ const FRENO_AREA = { empiezo: 'marketplaces', ventas: 'marketplaces', visibles: 
 export const LEVEL_LABEL = { 3: 'Prioridad alta', 2: 'Prioridad media', 1: 'Oportunidad' };
 export const OLPROS_SLUG = 'olpros';
 
+// La ruta va en orden de construcción: primero la base de la marca (identidad, protección), luego vender, luego dar seguimiento.
+const ROUTE = ['identidad', 'registro', 'marketplaces', 'crm'];
+
 // En marketplaces siempre va primero OLPROS; después la marca que compartió el link; después el resto.
 export function diagnose(ans, brands, referrerId) {
   const rank = (b) => (b.slug === OLPROS_SLUG ? 0 : b.id === referrerId ? 1 : 2);
@@ -90,7 +93,7 @@ export function diagnose(ans, brands, referrerId) {
     if (FRENO_AREA[ans.freno] === cat) { if (!level) { level = 1; why = AREAS[cat].frenoWhy; } else level = Math.min(3, level + 1); }
     const specialists = brands.filter((b) => b.category === cat || (cat === 'marketplaces' && b.slug === OLPROS_SLUG)).sort((a, b) => rank(a) - rank(b));
     return { cat, level, why, title: AREAS[cat].title, specialists };
-  }).filter((a) => a.level > 0).sort((a, b) => b.level - a.level);
+  }).filter((a) => a.level > 0).sort((a, b) => ROUTE.indexOf(a.cat) - ROUTE.indexOf(b.cat));
 }
 export const answerLabel = (q, ans) => (q.opts.find((o) => o.id === ans[q.key]) || {}).label || '';
 export const whatsappUrl = (phone) => `https://wa.me/${String(phone).replace(/\D/g, '').replace(/^(\d{10})$/, '52$1')}`;

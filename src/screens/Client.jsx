@@ -20,6 +20,7 @@ export default function Client({ slug }) {
   const [error, setError] = React.useState('');
   const [trap, setTrap] = React.useState(''); // campo escondido: solo los robots lo llenan
   const opened = React.useRef(0);
+  const [sent, setSent] = React.useState({}); // paso (área) -> nombre de la marca a la que ya le escribió
 
   React.useEffect(() => { trackEvent(slug, 'open'); }, [slug]);
   React.useEffect(() => { if (step === 'result') trackEvent(slug, 'done'); }, [step, slug]);
@@ -65,6 +66,8 @@ export default function Client({ slug }) {
     setBusy(true); setError('');
     try {
       await submitLead({ slug, wantsId: pick.id, name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), message: form.message.trim(), answers: { ...ans, ...(door ? { door } : {}) }, areas: areas.map((a) => a.cat) });
+      const stepArea = areas.find((a) => a.specialists.some((x) => x.id === pick.id));
+      if (stepArea) setSent((m) => ({ ...m, [stepArea.cat]: pick.name }));
       nav('done', k, pick, true);
     } catch (err) { setError(friendly(err)); }
     setBusy(false);
@@ -120,12 +123,17 @@ export default function Client({ slug }) {
       {bar(back)}
       <div className="screen">
         <OlpiSays expression="pleased" talkKey="res">
-          {areas.length === 1 ? 'Encontré un área donde puedes mejorar.' : `Encontré ${areas.length} áreas donde puedes mejorar.`}{areas.length > 1 && ' Empieza por la primera.'}
+          {areas.length === 1 ? 'Encontré un paso para que tu marca avance.' : `Tu ruta tiene ${areas.length} pasos. Ve uno a la vez: en cada paso te conecto con quien te ayuda.`}
         </OlpiSays>
         {areas.map((a, i) => (
           <div key={a.cat} style={{ background: '#fff', border: `1.5px solid ${i === 0 ? NAVY : 'var(--olpros-gray-200)'}`, borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div><Tag tone={a.level === 3 ? 'pending' : 'pale'}>{LEVEL_LABEL[a.level]}</Tag></div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ width: 30, height: 30, borderRadius: 15, background: sent[a.cat] ? 'var(--st-won)' : NAVY, color: '#fff', font: '800 15px var(--font-display)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{sent[a.cat] ? <Icon name="Check" size={16} stroke={3} /> : i + 1}</span>
+              <span style={{ font: '700 12px var(--font-body)', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--muted)' }}>Paso {i + 1}</span>
+              <Tag tone={a.level === 3 ? 'pending' : 'pale'}>{LEVEL_LABEL[a.level]}</Tag>
+            </div>
             <div style={{ font: '800 19px/1.2 var(--font-display)', color: NAVY }}>{a.title}</div>
+            {sent[a.cat] && <div style={{ font: '700 14px var(--font-body)', color: 'var(--st-won)' }}>Ya le escribiste a {sent[a.cat]}. Te va a contactar.</div>}
             <div style={{ font: '400 15px/1.5 var(--font-body)' }}>{a.why}</div>
             {a.specialists.length > 0 && <div style={{ font: '700 12px var(--font-body)', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--muted)', marginTop: 4 }}>Te ayuda</div>}
             {a.specialists.map((b) => (
@@ -174,6 +182,7 @@ export default function Client({ slug }) {
     </>
   );
 
+  const nextStep = areas.find((a) => !sent[a.cat] && a.specialists.length > 0);
   return (
     <>
       {bar()}
@@ -181,8 +190,9 @@ export default function Client({ slug }) {
         <Olpi expression="pleased" size={140} />
         <h1 className="h1">¡Listo, {form.name.trim().split(' ')[0]}!</h1>
         <div className="muted" style={{ maxWidth: 320 }}>Le avisé a {pick.name}. Te va a contactar al {form.phone}.</div>
+        {nextStep && <div style={{ background: 'var(--olpros-gray-100)', borderRadius: 18, padding: '14px 16px', maxWidth: 340, textAlign: 'left', font: '400 15px/1.45 var(--font-body)', color: NAVY }}><b>Sigue tu ruta.</b> Cuando quieras, el paso {areas.indexOf(nextStep) + 1} es: {nextStep.title}.</div>}
       </div>
-      <div className="footer"><Btn variant="outline" onClick={() => nav('result', k)}>Volver a mi diagnóstico</Btn></div>
+      <div className="footer"><Btn variant={nextStep ? 'primary' : 'outline'} onClick={() => nav('result', k)}>{nextStep ? `Ver el paso ${areas.indexOf(nextStep) + 1}` : 'Volver a mi ruta'}</Btn></div>
     </>
   );
 }

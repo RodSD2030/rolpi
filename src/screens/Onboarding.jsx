@@ -48,6 +48,10 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
     if (d.category === 'registro' && named.some((x) => /registro/i.test(x.name)) && !named.some((x) => /factibilidad|anterioridad/i.test(x.name))) return 'Para registrar una marca primero hay que saber si se puede. Te conviene incluir el estudio de factibilidad dentro del registro, y ofrecerlo también solo, para quien ya tiene quién registre.';
     const mixed = named.find((x) => / y | \+ |,/.test(x.name));
     if (mixed) return `"${mixed.name}" parece juntar varias cosas. ¿Lo dejamos como un solo paquete con nombre claro, o lo separamos en dos puertas?`;
+    const longName = named.find((x) => x.name.length > 48);
+    if (longName) return `"${longName.name.slice(0, 30)}…" es largo. Un nombre corto se entiende de un vistazo; lo que incluye va en la línea de abajo.`;
+    const noDesc = named.find((x) => !x.desc.trim());
+    if (noDesc) return `Cuéntale al cliente en una línea qué incluye "${noDesc.name}". Sin eso no sabe qué está pidiendo.`;
     if (named.length > 1 && named.every((x) => x.kind === 'cotizacion')) return 'Si alguna puerta lleva "Desde $…", el cliente sabe si le alcanza y te llegan clientes más listos.';
     if (named.length === 1) return 'Con una puerta ya puedes seguir. Una segunda, más pequeña (como un diagnóstico), ayuda a quien aún no se decide.';
     if (named.length === MAX_DOORS) return 'Tres es lo ideal: una principal, una más ligera y una para casos grandes.';
@@ -104,6 +108,7 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{Object.entries(CATS).map(([k, v]) => <Chip key={k} active={d.category === k} onClick={() => set('category', k)}>{v}</Chip>)}</div>
           </div>
           <Field label="Tu giro principal, en una frase" hint="Lo primero que lee el cliente. Ej. Una marca que se recuerde y que se venda."><TextInput value={d.about} maxLength={120} onChange={(e) => set('about', e.target.value)} placeholder="Ej. Te ayudo a vender más en Mercado Libre" /></Field>
+          {d.about.trim() && (d.about.length > 100 || /de todo|todo tipo|cualquier/i.test(d.about)) && <div role="note" style={{ background: 'var(--olpros-gray-100)', borderRadius: 16, padding: '12px 14px', font: '400 15px/1.45 var(--font-body)', color: 'var(--olpros-navy)' }}><b>Rolpi sugiere:</b> Mejor una sola cosa clara: a quién ayudas y qué logra. "De todo" no le dice nada al cliente.</div>}
         </>}
 
         {i === 1 && <>
@@ -181,6 +186,7 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
         {i === 3 && <>
           <h1 style={TITLE}>Testimonios</h1>
           <div className="muted">Opcional, hasta 3. Mejor cortos: 2 o 3 frases. Y si son de distintos tipos de cliente, mejor: así cada cliente nuevo se ve reflejado.</div>
+          {d.testimonials.length > 0 && d.testimonials.length < 3 && (() => { const have = new Set(d.testimonials.map((t) => t.kind)); const miss = Object.entries(TESTI_KINDS).find(([v]) => !have.has(v)); return miss ? <div role="note" style={{ background: 'var(--olpros-gray-100)', borderRadius: 16, padding: '12px 14px', font: '400 15px/1.45 var(--font-body)', color: 'var(--olpros-navy)' }}><b>Rolpi sugiere:</b> Agrega uno de tipo "{miss[1]}". Así más clientes se ven reflejados.</div> : null; })()}
           {d.testimonials.map((t, k) => (
             <div key={k} style={{ background: 'var(--olpros-gray-100)', borderRadius: 16, padding: '14px 16px', display: 'flex', gap: 10 }}>
               <div style={{ flex: 1 }}>{TESTI_KINDS[t.kind] && <Tag>{TESTI_KINDS[t.kind]}</Tag>}<div style={{ font: '400 15px/1.5 var(--font-body)', marginTop: 4 }}>"{t.q}"</div><div style={{ font: '600 13px var(--font-body)', color: 'var(--muted)', marginTop: 6 }}>{t.by}</div></div>
