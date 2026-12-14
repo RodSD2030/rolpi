@@ -183,15 +183,38 @@ export async function submitLead({ slug, wantsId, name, phone, email, message, a
 }
 
 // Solicitudes que ve cada quien: la marca ve las suyas y OLPROS ve todas (lo decide la base de datos).
+// Cada marca ve su propio estado: quien recibe al cliente usa `status`; quien compartió el link usa `referrer_status`.
+const myStatus = (l, own) => (own.has(l.wants_id) || !own.has(l.referrer_id) ? l.status : (l.referrer_status || 'new'));
 export async function listLeads() {
-  if (DEMO) return [...demoDb().leads].reverse();
-  return must(await supabase.from('leads').select('*, referrer:specialists!referrer_id(name), wants:specialists!wants_id(name)').order('created_at', { ascending: false }));
+  if (DEMO) {
+    const db = demoDb();
+    const own = new Set(db.specialists.filter((x) => x.owner === db.session).map((x) => x.id));
+    return [...db.leads].reverse().map((l) => ({ ...l, status: myStatus(l, own) }));
+  }
+  const rows = must(await supabase.from('leads').select('*, referrer:specialists!referrer_id(name), wants:specialists!wants_id(name)').order('created_at', { ascending: false }));
+  const user = await getUser();
+  const mine = user ? must(await supabase.from('specialists').select('id').eq('owner', user.id)) : [];
+  const own = new Set(mine.map((x) => x.id));
+  return rows.map((l) => ({ ...l, status: myStatus(l, own) }));
 }
 
 // ───────────── seguimiento y estadísticas ─────────────
 export async function setLeadStatus(id, status) {
-  if (DEMO) { const db = demoDb(); const l = db.leads.find((x) => x.id === id); if (l) l.status = status; save(db); return; }
-  must(await supabase.from('leads').update({ status }).eq('id', id));
+  if (DEMO) {
+    const db = demoDb(); const l = db.leads.find((x) => x.id === id);
+    if (l) {
+      const own = new Set(db.specialists.filter((x) => x.owner === db.session).map((x) => x.id));
+      let done = false;
+      if (own.has(l.wants_id)) { l.status = status; done = true; }
+      if (own.has(l.referrer_id)) { l.referrer_status = status; done = true; }
+      if (!done) l.status = status;
+    }
+    save(db); return;
+  }
+  const r = await supabase.rpc('set_lead_status', { p_id: id, p_status: status });
+  // Mientras no se corra paso9.sql la función no existe: usamos el método anterior.
+  if (r.error && /set_lead_status|function|schema cache/i.test(r.error.message || '')) { must(await supabase.from('leads').update({ status }).eq('id', id)); return; }
+  must(r);
 }
 
 const sessionId = () => {

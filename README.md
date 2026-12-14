@@ -63,3 +63,7 @@ En Supabase, SQL Editor, corre `supabase/paso5-seguimiento-estadisticas.sql`. Ca
 ## Paso 7: puertas, pie de foto y testimonios por tipo
 
 Corre `supabase/paso7-puertas.sql` una vez en Supabase (SQL Editor). Agrega las columnas `doors` (hasta 3 servicios por marca) y `portfolio_notes` (pie de foto). Si todavía no se corre, la app guarda el perfil sin esas columnas y sigue funcionando.
+
+## Paso 9: estado por marca
+
+Corre `supabase/paso9-estado-por-marca.sql` una vez. Cada marca lleva su propio estado de cada cliente (quien recibe al cliente y quien compartió el link ya no se pisan el estado).
