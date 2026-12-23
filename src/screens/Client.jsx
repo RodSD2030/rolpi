@@ -20,6 +20,7 @@ export default function Client({ slug }) {
   const [error, setError] = React.useState('');
   const [trap, setTrap] = React.useState(''); // campo escondido: solo los robots lo llenan
   const opened = React.useRef(0);
+  const [routeNote, setRouteNote] = React.useState('');
   const [sent, setSent] = React.useState({}); // paso (área) -> nombre de la marca a la que ya le escribió
 
   React.useEffect(() => { trackEvent(slug, 'open'); }, [slug]);
@@ -54,6 +55,17 @@ export default function Client({ slug }) {
   const q = QUESTIONS[k];
 
   const doorKind = ((pick && doorsOf(pick).find((x) => x.name === door)) || {}).kind;
+  // Guarda la ruta: abre el menú de compartir del celular (WhatsApp, notas, correo…) o la copia.
+  async function saveRoute() {
+    const lines = areas.map((a, n) => `${n + 1}. ${a.title}${a.specialists[0] ? ` → ${a.specialists[0].name}` : ''}`);
+    const text = `Mi ruta con Rolpi para que mi marca avance:\n${lines.join('\n')}\n\nHaz tu diagnóstico: ${window.location.origin}/r/${slug}`;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Mi ruta con Rolpi', text }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); setRouteNote('Ruta copiada. Pégala en tus notas o WhatsApp.'); }
+    catch { window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); }
+    setTimeout(() => setRouteNote(''), 5000);
+  }
   function openProfile(b) { setDoor((doorsOf(b)[0] || {}).name || ''); nav('profile', k, b); }
   function startContact() {
     const area = areas.find((a) => a.specialists.some((s) => s.id === pick.id));
@@ -148,6 +160,7 @@ export default function Client({ slug }) {
             ))}
           </div>
         ))}
+        <Btn type="button" variant="outline" icon="Send" onClick={saveRoute}>{routeNote || 'Guardar mi ruta'}</Btn>
         <div className="muted" style={{ textAlign: 'center' }}>Rolpi te dice qué atender. Cada especialista te explica cómo resolverlo.</div>
       </div>
     </>

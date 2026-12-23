@@ -96,4 +96,11 @@ export function diagnose(ans, brands, referrerId) {
   }).filter((a) => a.level > 0).sort((a, b) => ROUTE.indexOf(a.cat) - ROUTE.indexOf(b.cat));
 }
 export const answerLabel = (q, ans) => (q.opts.find((o) => o.id === ans[q.key]) || {}).label || '';
-export const whatsappUrl = (phone) => `https://wa.me/${String(phone).replace(/\D/g, '').replace(/^(\d{10})$/, '52$1')}`;
+export const whatsappUrl = (phone, text) => `https://wa.me/${String(phone).replace(/\D/g, '').replace(/^(\d{10})$/, '52$1')}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+
+// Primer mensaje para el cliente, ya escrito (la marca lo puede cambiar antes de enviar).
+export function firstMessage(lead, brand) {
+  const first = String(lead.name || '').trim().split(/\s+/)[0] || '';
+  const door = lead.answers && lead.answers.door;
+  return `Hola${first ? ` ${first}` : ''}, te escribo de ${brand || 'OLPROS'}. Vi que hiciste tu diagnóstico con Rolpi${door ? ` y te interesa "${door}"` : ''}. ¿Tienes unos minutos para platicar?`;
+}

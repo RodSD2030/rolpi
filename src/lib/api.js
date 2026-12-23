@@ -197,17 +197,19 @@ export async function submitLead({ slug, wantsId, name, phone, email, message, a
 // Solicitudes que ve cada quien: la marca ve las suyas y OLPROS ve todas (lo decide la base de datos).
 // Cada marca ve su propio estado: quien recibe al cliente usa `status`; quien compartió el link usa `referrer_status`.
 const myStatus = (l, own) => (own.has(l.wants_id) || !own.has(l.referrer_id) ? l.status : (l.referrer_status || 'new'));
+// Nombre de la marca de quien mira: es la que firma el primer mensaje.
+const myBrand = (l, own) => (own.has(l.wants_id) || !own.has(l.referrer_id) ? (l.wants && l.wants.name) || (l.referrer && l.referrer.name) : l.referrer && l.referrer.name) || '';
 export async function listLeads() {
   if (DEMO) {
     const db = demoDb();
     const own = new Set(db.specialists.filter((x) => x.owner === db.session).map((x) => x.id));
-    return [...db.leads].reverse().map((l) => ({ ...l, status: myStatus(l, own) }));
+    return [...db.leads].reverse().map((l) => ({ ...l, status: myStatus(l, own), my_brand: myBrand(l, own) }));
   }
   const rows = must(await supabase.from('leads').select('*, referrer:specialists!referrer_id(name), wants:specialists!wants_id(name)').order('created_at', { ascending: false }));
   const user = await getUser();
   const mine = user ? must(await supabase.from('specialists').select('id').eq('owner', user.id)) : [];
   const own = new Set(mine.map((x) => x.id));
-  return rows.map((l) => ({ ...l, status: myStatus(l, own) }));
+  return rows.map((l) => ({ ...l, status: myStatus(l, own), my_brand: myBrand(l, own) }));
 }
 
 // ───────────── seguimiento y estadísticas ─────────────

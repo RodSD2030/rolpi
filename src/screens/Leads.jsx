@@ -3,7 +3,7 @@ import { Dot, Icon, WhatsAppIcon } from '../components/ui.jsx';
 import { QUESTIONS } from '../lib/data';
 import { friendly, setLeadStatus } from '../lib/api';
 import useLeads from '../lib/useLeads';
-import { answerLabel, whatsappUrl } from '../lib/data';
+import { answerLabel, firstMessage, whatsappUrl } from '../lib/data';
 
 const TABS = [['open', 'Por atender'], ['won', 'Ganados'], ['lost', 'Perdidos']];
 const tabOf = (r) => ({ won: 'won', lost: 'lost', closed: 'lost' }[r.status] || 'open');
@@ -53,7 +53,7 @@ export default function Leads({ title = 'Clientes que te escribieron', emptyText
           {(want || r.wants) && <div style={{ font: '600 15px/1.35 var(--font-body)', color: 'var(--olpros-navy)' }}>{want ? <>Quiere: <b>{want}</b></> : <>Quiere hablar con <b>{r.wants.name}</b></>}</div>}
           {note && <div style={{ font: '400 15px/1.45 var(--font-body)', background: 'var(--olpros-gray-100)', borderRadius: 12, padding: '9px 12px' }}>"{note}"</div>}
           <div style={{ display: 'flex', gap: 8 }}>
-            <a href={whatsappUrl(r.phone)} target="_blank" rel="noreferrer" style={{ ...act, background: '#25d366', borderColor: '#25d366', color: '#0b3d1f', textDecoration: 'none' }}><WhatsAppIcon size={20} />WhatsApp</a>
+            <a href={whatsappUrl(r.phone, firstMessage(r, r.my_brand))} target="_blank" rel="noreferrer" style={{ ...act, background: '#25d366', borderColor: '#25d366', color: '#0b3d1f', textDecoration: 'none' }}><WhatsAppIcon size={20} />WhatsApp</a>
             <a href={`tel:${r.phone}`} style={{ ...act, background: '#fff', borderColor: 'var(--olpros-navy)', color: 'var(--olpros-navy)', textDecoration: 'none' }}><Icon name="Phone" size={18} />Llamar</a>
           </div>
           <div style={{ display: 'flex', gap: 8 }} role="group" aria-label="Estado del cliente">
