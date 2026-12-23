@@ -50,6 +50,7 @@ export default function Leads({ title = 'Clientes que te escribieron', emptyText
             <span className="muted" style={{ fontSize: 13 }}>{when(r.created_at)}</span>
           </div>
           <div style={{ font: '800 20px/1.2 var(--font-display)', color: 'var(--olpros-navy)' }}>{r.name}</div>
+          {r.answers && r.answers.about && <div style={{ font: '400 15px/1.45 var(--font-body)', background: 'var(--olpros-teal-pale)', borderRadius: 12, padding: '9px 12px' }}><b>Su marca:</b> {r.answers.about}</div>}
           {(want || r.wants) && <div style={{ font: '600 15px/1.35 var(--font-body)', color: 'var(--olpros-navy)' }}>{want ? <>Quiere: <b>{want}</b></> : <>Quiere hablar con <b>{r.wants.name}</b></>}</div>}
           {note && <div style={{ font: '400 15px/1.45 var(--font-body)', background: 'var(--olpros-gray-100)', borderRadius: 12, padding: '9px 12px' }}>"{note}"</div>}
           <div style={{ display: 'flex', gap: 8 }}>

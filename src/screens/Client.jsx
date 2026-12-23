@@ -10,11 +10,12 @@ const NAVY = 'var(--olpros-navy)';
 // Lo que ve un cliente que abre el link de una marca. No necesita cuenta.
 export default function Client({ slug }) {
   const [brands, setBrands] = React.useState(null);
-  const [step, setStep] = React.useState('welcome'); // welcome | q | result | profile | contact | done
+  const [step, setStep] = React.useState('welcome'); // welcome | about | q | result | profile | contact | done
   const [k, setK] = React.useState(0);
   const [ans, setAns] = React.useState({});
   const [pick, setPick] = React.useState(null);
   const [door, setDoor] = React.useState('');
+  const [about, setAbout] = React.useState('');
   const [form, setForm] = React.useState({ name: '', phone: '', email: '', message: '' });
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
@@ -77,7 +78,7 @@ export default function Client({ slug }) {
     if (trap || Date.now() - opened.current < 3000) { nav('done', k, pick, true); return; }
     setBusy(true); setError('');
     try {
-      await submitLead({ slug, wantsId: pick.id, name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), message: form.message.trim(), answers: { ...ans, ...(door ? { door } : {}) }, areas: areas.map((a) => a.cat) });
+      await submitLead({ slug, wantsId: pick.id, name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), message: form.message.trim(), answers: { ...ans, ...(door ? { door } : {}), ...(about.trim() ? { about: about.trim() } : {}) }, areas: areas.map((a) => a.cat) });
       const stepArea = areas.find((a) => a.specialists.some((x) => x.id === pick.id));
       if (stepArea) setSent((m) => ({ ...m, [stepArea.cat]: pick.name }));
       nav('done', k, pick, true);
@@ -101,10 +102,24 @@ export default function Client({ slug }) {
         <Olpi expression="waving" size={150} />
         <h1 className="h1">¡Hola! Soy Rolpi</h1>
         <div className="muted" style={{ maxWidth: 320 }}>
-          {referrer && referrer.slug !== OLPROS_SLUG ? `${referrer.name} te recomendó conmigo. ` : ''}Son 5 preguntas rápidas (1 minuto) y te digo en qué enfocarte para que tu marca venda más, en Amazon, Mercado Libre y más.
+          {referrer && referrer.slug !== OLPROS_SLUG ? `${referrer.name} te recomendó conmigo. ` : ''}Me cuentas de tu marca, contestas 5 preguntas rápidas (1 minuto) y te digo en qué enfocarte para que tu marca venda más, en Amazon, Mercado Libre y más.
         </div>
       </div>
-      <div className="footer"><Btn icon="ArrowRight" onClick={() => { trackEvent(slug, 'start'); nav('q', 0); }}>Hacer mi diagnóstico</Btn></div>
+      <div className="footer"><Btn icon="ArrowRight" onClick={() => { trackEvent(slug, 'start'); nav('about', 0); }}>Hacer mi diagnóstico</Btn></div>
+    </>
+  );
+
+  if (step === 'about') return (
+    <>
+      {bar(back)}
+      <div className="screen">
+        <div style={{ display: 'flex', justifyContent: 'center' }}><Olpi expression="thinking" size={110} /></div>
+        <h1 className="h2" style={{ textAlign: 'center' }}>Cuéntame de tu marca</h1>
+        <div className="muted" style={{ textAlign: 'center', marginTop: -10 }}>¿A qué se dedica y qué vendes? Con dos o tres líneas basta. Así el especialista llega sabiendo de ti.</div>
+        <TextInput area value={about} maxLength={400} onChange={(e) => setAbout(e.target.value)} placeholder="Ej. Hacemos velas de soya hechas a mano. Vendemos por Instagram y queremos entrar a Mercado Libre." aria-label="De qué trata tu marca" />
+        <div className="muted" style={{ textAlign: 'right', fontSize: 13, marginTop: -8 }}>{about.length}/400</div>
+      </div>
+      <div className="footer"><Btn icon="ArrowRight" onClick={() => nav('q', 0)}>{about.trim() ? 'Siguiente' : 'Saltar por ahora'}</Btn></div>
     </>
   );
 
