@@ -1,7 +1,7 @@
 import React from 'react';
-import { Avatar, Btn, Dot, Field, Icon, Tag, TextInput, iconBtn } from '../components/ui.jsx';
+import { Avatar, Btn, Dot, Field, Icon, Tag, TextInput, WhatsAppIcon, iconBtn } from '../components/ui.jsx';
 import ProfileView from '../components/ProfileView.jsx';
-import { CATS, STATUS_LABEL } from '../lib/data';
+import { CATS, STATUS_LABEL, whatsappUrl } from '../lib/data';
 import { friendly, listForReview, reviewSpecialist } from '../lib/api';
 
 // Pantalla de OLPROS: revisar, aprobar o pedir cambios a las marcas que se registran.
@@ -37,6 +37,7 @@ export default function Admin({ onBack, onLeads, onStats }) {
         <div className="screen">
           <ProfileView s={open} badge={<Tag tone={open.status}>{STATUS_LABEL[open.status]}</Tag>} />
           <div className="muted">Cuenta: {open.contact_email || 'sin correo'} · Link: /r/{open.slug}</div>
+          {open.whatsapp && <a href={whatsappUrl(open.whatsapp)} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, font: '700 15px var(--font-body)', color: 'var(--olpros-navy)', minHeight: 44 }}><WhatsAppIcon size={18} color="#17784a" />WhatsApp: {open.whatsapp}</a>}
           <Field label="Nota para la marca (solo si pides cambios)"><TextInput area value={note} maxLength={400} onChange={(e) => setNote(e.target.value)} placeholder="Ej. Falta el precio y al menos una foto de portafolio." /></Field>
           {error && <div className="error" role="alert">{error}</div>}
         </div>

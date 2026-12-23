@@ -67,3 +67,7 @@ Corre `supabase/paso7-puertas.sql` una vez en Supabase (SQL Editor). Agrega las 
 ## Paso 9: estado por marca
 
 Corre `supabase/paso9-estado-por-marca.sql` una vez. Cada marca lleva su propio estado de cada cliente (quien recibe al cliente y quien compartió el link ya no se pisan el estado).
+
+## Paso 10: WhatsApp privado de cada marca
+
+Corre `supabase/paso10-whatsapp-privado.sql` una vez. El registro pide el WhatsApp de la marca y lo guarda en una tabla privada (solo la marca y OLPROS lo ven). Hasta correrlo, el registro funciona pero el número no se guarda.

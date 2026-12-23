@@ -75,7 +75,7 @@ export default function Auth() {
         </div>
         {signup && (
           <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }} aria-label="Cómo funciona">
-            {[['Crea tu cuenta', 'Con tu correo y una contraseña.'], ['Registra tu marca', 'Son 5 pasos cortos, como 2 minutos.'], ['OLPROS la revisa', 'Cuando la aprueban, recibes tu link.'], ['Recibes clientes', 'Quien abra tu link te puede escribir.']].map(([t, d], i) => (
+            {[['Crea tu cuenta', 'Con tu correo y una contraseña.'], ['Registra tu marca', 'Son 4 pasos cortos, como 2 minutos.'], ['OLPROS la revisa', 'Cuando la aprueban, recibes tu link.'], ['Recibes clientes', 'Quien abra tu link te puede escribir.']].map(([t, d], i) => (
               <li key={t} style={{ display: 'flex', gap: 12, alignItems: 'center', textAlign: 'left' }}>
                 <span style={{ width: 30, height: 30, borderRadius: 15, background: 'var(--olpros-teal)', color: 'var(--olpros-navy)', font: '800 15px var(--font-display)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
                 <span style={{ font: '400 15px/1.35 var(--font-body)', color: 'var(--olpros-navy)' }}><b>{t}.</b> {d}</span>

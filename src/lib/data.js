@@ -28,7 +28,7 @@ export const SPEC_LINKS = [
 ];
 
 export const EMPTY_DRAFT = {
-  name: '', specialty: '', category: '', about: '', services: [],
+  name: '', specialty: '', category: '', about: '', whatsapp: '', services: [],
   price_unit: CUSTOM_UNIT, price_amount: '', links: {}, portfolio: [], portfolio_notes: [], testimonials: [], doors: [],
 };
 

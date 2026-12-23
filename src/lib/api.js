@@ -113,8 +113,12 @@ const withoutNew = (row) => Object.fromEntries(Object.entries(row).filter(([k]) 
 
 export async function getMySpecialist(user) {
   if (DEMO) return demoDb().specialists.find((s) => s.owner === user.id) || null;
-  return must(await supabase.from('specialists').select('*').eq('owner', user.id).maybeSingle());
+  const sp = must(await supabase.from('specialists').select('*').eq('owner', user.id).maybeSingle());
+  if (!sp) return null;
+  const pv = await supabase.from('specialist_private').select('whatsapp').eq('specialist_id', sp.id).maybeSingle();
+  return { ...sp, whatsapp: (pv.data && pv.data.whatsapp) || '' };
 }
+const digits = (v) => String(v || '').replace(/\D/g, '').slice(0, 15);
 
 export async function saveSpecialist(user, draft, existing) {
   const row = clean(draft);
@@ -123,12 +127,12 @@ export async function saveSpecialist(user, draft, existing) {
     if (existing) {
       const i = db.specialists.findIndex((s) => s.id === existing.id);
       const status = db.specialists[i].status === 'rejected' ? 'pending' : db.specialists[i].status;
-      db.specialists[i] = { ...db.specialists[i], ...row, status };
+      db.specialists[i] = { ...db.specialists[i], ...row, whatsapp: digits(draft.whatsapp), status };
       save(db); return db.specialists[i];
     }
     const slug = linkSlug(row.name);
     if (db.specialists.some((s) => s.slug === slug)) throw new Error('duplicate key specialists_slug_key');
-    const s = { id: uid(), owner: user.id, slug, contact_email: user.email, status: 'pending', review_note: '', created_at: new Date().toISOString(), ...row };
+    const s = { id: uid(), owner: user.id, slug, contact_email: user.email, status: 'pending', review_note: '', created_at: new Date().toISOString(), ...row, whatsapp: digits(draft.whatsapp) };
     db.specialists.push(s); save(db); return s;
   }
   const run = (r) => (existing
@@ -136,7 +140,12 @@ export async function saveSpecialist(user, draft, existing) {
     : supabase.from('specialists').insert({ ...r, owner: user.id, slug: linkSlug(row.name), contact_email: user.email }).select().single());
   let res = await run(row);
   if (res.error && missingCol(res.error)) res = await run(withoutNew(row));
-  return must(res);
+  const saved = must(res);
+  // El WhatsApp es privado: va en otra tabla que solo ven la marca y OLPROS (paso10.sql). Si aún no existe, no estorba.
+  const wa = digits(draft.whatsapp);
+  const pv = await supabase.from('specialist_private').upsert({ specialist_id: saved.id, whatsapp: wa });
+  if (pv.error && !/specialist_private|schema cache|relation/i.test(pv.error.message || '')) throw pv.error;
+  return { ...saved, whatsapp: wa };
 }
 
 export async function uploadPortfolioPhoto(user, file) {
@@ -152,7 +161,10 @@ export async function uploadPortfolioPhoto(user, file) {
 // ───────────── revisión de OLPROS ─────────────
 export async function listForReview() {
   if (DEMO) return [...demoDb().specialists].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
-  return must(await supabase.from('specialists').select('*').order('created_at', { ascending: false }));
+  const rows = must(await supabase.from('specialists').select('*').order('created_at', { ascending: false }));
+  const pv = await supabase.from('specialist_private').select('specialist_id, whatsapp');
+  const wa = new Map((pv.data || []).map((x) => [x.specialist_id, x.whatsapp]));
+  return rows.map((x) => ({ ...x, whatsapp: wa.get(x.id) || '' }));
 }
 
 export async function reviewSpecialist(id, status, note = '') {

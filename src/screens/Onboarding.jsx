@@ -3,7 +3,7 @@ import { Avatar, Btn, Chip, Field, Icon, OlpiSays, Tag, TextInput, iconBtn } fro
 import { CATS, DOOR_KINDS, MAX_DOORS, SERVICE_SUGGESTIONS, SPEC_LINKS, TESTI_KINDS, UNIT_OPTS, doorPrice, doorsOf, emptyDoor, linkSlug } from '../lib/data';
 import { friendly, saveSpecialist, signOut, uploadPortfolioPhoto } from '../lib/api';
 
-// Registro de una marca en 5 pasos, guiado por Rolpi.
+// Registro de una marca en 4 pasos, guiado por Rolpi.
 const TIPS = [
   { e: 'waving', t: 'Hola, soy Rolpi. Aquí armas tu perfil. Son 4 pasos cortos, como 2 minutos.' },
   { e: 'explaining', t: 'Máximo 3 puertas. Un cliente que ve pocas opciones claras decide más rápido que uno que ve diez.' },
@@ -22,12 +22,13 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
   const [error, setError] = React.useState('');
   const fileRef = React.useRef(null);
   const set = (k, v) => setD((p) => ({ ...p, [k]: v }));
+  const waOk = String(d.whatsapp || '').replace(/\D/g, '').length >= 10;
   const named = d.doors.filter((x) => x.name.trim());
   const doorOk = (x) => x.kind !== 'precio' || Number(x.amount) > 0;
   const photosOk = d.portfolio.every((_, k) => (d.portfolio_notes[k] || '').trim());
   const testiTyped = tq.trim().length > 0;
   const can = [
-    d.name.trim() && d.specialty.trim() && d.category && d.about.trim() && linkSlug(d.name).length >= 2,
+    d.name.trim() && d.specialty.trim() && d.category && d.about.trim() && linkSlug(d.name).length >= 2 && waOk,
     named.length > 0 && named.every(doorOk),
     photosOk,
     !testiTyped || !!tk,
@@ -82,7 +83,7 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
   }
 
   const missing = [
-    [!d.name.trim() && 'el nombre de tu marca', !d.specialty.trim() && 'tu especialidad', !d.category && 'el área', !d.about.trim() && 'tu frase', d.name.trim() && linkSlug(d.name).length < 2 && 'un nombre con al menos 2 letras o números'].filter(Boolean),
+    [!d.name.trim() && 'el nombre de tu marca', !d.specialty.trim() && 'tu especialidad', !d.category && 'el área', !d.about.trim() && 'tu frase', !waOk && 'tu WhatsApp con lada (10 dígitos)', d.name.trim() && linkSlug(d.name).length < 2 && 'un nombre con al menos 2 letras o números'].filter(Boolean),
     [!named.length && 'el nombre de tu primera puerta', named.length && !named.every(doorOk) && 'el precio "desde" de cada puerta que lo lleve'].filter(Boolean),
     ['el pie de foto de cada imagen'].filter(() => !photosOk),
     ['qué tipo de cliente es el testimonio'].filter(() => testiTyped && !tk),
@@ -102,9 +103,10 @@ export default function Onboarding({ user, initial, existing, onDone, onCancel }
         {i === 0 && <>
           <h1 style={TITLE}>Tu marca</h1>
           <Field label="Nombre de la marca" hint={existing ? 'El nombre define tu link, por eso ya no se puede cambiar aquí.' : undefined}><TextInput value={d.name} disabled={!!existing} maxLength={80} onChange={(e) => set('name', e.target.value)} placeholder="Ej. Branding Bestie" /></Field>
+          <Field label="Tu WhatsApp" hint="Con lada, 10 dígitos. Solo lo ve OLPROS, para contactarte. Tus clientes no lo ven."><TextInput type="tel" inputMode="tel" autoComplete="tel" value={d.whatsapp || ''} maxLength={20} onChange={(e) => set('whatsapp', e.target.value)} placeholder="Ej. 55 1234 5678" /></Field>
           <Field label="Especialidad"><TextInput value={d.specialty} onChange={(e) => set('specialty', e.target.value)} placeholder="Ej. Identidad de marca" /></Field>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-            <span style={{ font: '600 14px var(--font-body)', color: 'var(--olpros-navy)' }}>Área</span>
+            <span style={{ font: '700 15px var(--font-body)', color: 'var(--olpros-navy)' }}>Área</span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{Object.entries(CATS).map(([k, v]) => <Chip key={k} active={d.category === k} onClick={() => set('category', k)}>{v}</Chip>)}</div>
           </div>
           <Field label="Tu giro principal, en una frase" hint="Lo primero que lee el cliente. Ej. Una marca que se recuerde y que se venda."><TextInput value={d.about} maxLength={120} onChange={(e) => set('about', e.target.value)} placeholder="Ej. Te ayudo a vender más en Mercado Libre" /></Field>
